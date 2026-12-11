@@ -1,0 +1,3631 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TJM Tracker" />
+  <meta name="theme-color" content="#0F172A" />
+  <title>TJM Tracker — Pointages, Calendrier & Revenus</title>
+  <link id="apple-touch-icon-link" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232563EB'/%3E%3Cstop offset='100%25' stop-color='%230F172A'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Ctext x='90' y='84' text-anchor='middle' font-family='-apple-system,sans-serif' font-weight='800' font-size='44' fill='%23FFFFFF'%3ETJM%3C/text%3E%3Crect x='36' y='104' width='108' height='10' rx='5' fill='%2338BDF8'/%3E%3Crect x='36' y='124' width='76' height='10' rx='5' fill='%2334D399'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563EB'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='-apple-system,sans-serif' font-weight='800' font-size='20' fill='white'%3ETJM%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #F1F5F9;
+      --surface: #FFFFFF;
+      --surface-alt: #F8FAFC;
+      --text: #0F172A;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+      --primary: #2563EB;
+      --primary-dark: #1D4ED8;
+      --primary-soft: #EFF6FF;
+      --success: #059669;
+      --success-soft: #ECFDF5;
+      --warning: #D97706;
+      --warning-soft: #FFFBEB;
+      --danger: #DC2626;
+      --danger-soft: #FEF2F2;
+      --purple: #7C3AED;
+      --purple-soft: #F5F3FF;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100%;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .desktop-toolbar { display: none; }
+
+    .app-shell {
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      position: relative;
+    }
+
+    @media (min-width: 768px) {
+      body {
+        background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+        padding: 18px 20px 30px;
+      }
+      .desktop-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        max-width: 1220px;
+        margin: 0 auto 14px;
+        color: #E2E8F0;
+        font-size: 13px;
+      }
+      .desktop-toolbar .brand-pill {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 600;
+      }
+      .desktop-toolbar .brand-badge {
+        background: rgba(56, 189, 248, 0.16);
+        color: #7DD3FC;
+        border: 1px solid rgba(56, 189, 248, 0.3);
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+      }
+      .view-switcher {
+        display: inline-flex;
+        background: rgba(255, 255, 255, 0.1);
+        padding: 3px;
+        border-radius: 10px;
+        gap: 4px;
+      }
+      .view-switcher button {
+        border: none;
+        background: transparent;
+        color: #CBD5E1;
+        padding: 6px 12px;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.15s;
+      }
+      .view-switcher button.active {
+        background: #FFFFFF;
+        color: #0F172A;
+      }
+
+      body.mode-phone .app-shell {
+        width: 420px;
+        min-height: 820px;
+        max-height: 88vh;
+        margin: 0 auto;
+        border-radius: 38px;
+        overflow: hidden;
+        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45), 0 0 0 10px #0B1120;
+      }
+      body.mode-phone .app-main {
+        overflow-y: auto;
+        flex: 1;
+      }
+      body.mode-wide .app-shell {
+        max-width: 1220px;
+        min-height: 82vh;
+        margin: 0 auto;
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.38);
+      }
+      body.mode-wide .tab-bar {
+        position: sticky;
+        bottom: 0;
+      }
+    }
+
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 100%);
+      color: #FFFFFF;
+      padding: calc(14px + var(--safe-top)) 16px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .header-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .header-subtitle {
+      font-size: 12px;
+      color: #BFDBFE;
+      margin-top: 1px;
+      text-transform: capitalize;
+    }
+    .status-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #E0F2FE;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .status-chip.live {
+      background: rgba(16, 185, 129, 0.25);
+      color: #A7F3D0;
+      border: 1px solid rgba(52, 211, 153, 0.4);
+    }
+    .status-chip.lunch {
+      background: rgba(245, 158, 11, 0.28);
+      color: #FDE68A;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+    }
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34D399;
+      animation: pulse 1.4s infinite;
+    }
+    .pulse-dot.amber { background: #FBBF24; }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.3); }
+    }
+
+    /* Main content */
+    .app-main {
+      flex: 1;
+      padding: 13px 13px calc(86px + var(--safe-bottom));
+      overflow-x: hidden;
+    }
+    body.mode-wide .app-main {
+      padding: 20px 24px 90px;
+    }
+    .view-panel { display: none; }
+    .view-panel.active { display: block; }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 13px;
+      box-shadow: var(--shadow);
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 11px;
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .muted { color: var(--text-muted); font-size: 12px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    body.mode-wide .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    body.mode-wide .two-col-wide {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    /* Chrono widget */
+    .chrono-card {
+      background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+      color: #FFFFFF;
+      border: none;
+    }
+    .chrono-card.lunch-mode {
+      background: linear-gradient(135deg, #451A03 0%, #78350F 100%);
+    }
+    .chrono-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .chrono-time {
+      font-size: 34px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      margin-top: 2px;
+    }
+    .chrono-meta {
+      font-size: 12px;
+      color: #CBD5E1;
+      margin-top: 4px;
+    }
+    .chrono-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .chrono-pill {
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.12);
+      color: #E2E8F0;
+      padding: 4px 9px;
+      border-radius: 8px;
+    }
+    .chrono-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 13px;
+    }
+    .chrono-actions.single { grid-template-columns: 1fr; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 10px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s, background 0.15s, opacity 0.15s;
+      font-family: inherit;
+      text-align: center;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-block { width: 100%; }
+    .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-xs { padding: 5px 8px; font-size: 11px; border-radius: 7px; }
+    .btn-primary { background: var(--primary); color: #FFFFFF; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-success { background: var(--success); color: #FFFFFF; }
+    .btn-warning { background: var(--warning); color: #FFFFFF; }
+    .btn-danger { background: var(--danger); color: #FFFFFF; }
+    .btn-danger-soft { background: var(--danger-soft); color: var(--danger); }
+    .btn-ghost { background: var(--surface-alt); color: var(--text); border: 1px solid var(--border); }
+    .btn-dark-ghost { background: rgba(255, 255, 255, 0.13); color: #FFFFFF; }
+
+    /* Form elements */
+    .field { margin-bottom: 11px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+    .input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      background: #FFFFFF;
+    }
+    textarea { resize: vertical; min-height: 56px; }
+
+    /* Multi-period editor */
+    .periods-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 11px;
+    }
+    .period-row {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr 0.95fr auto;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 7px;
+    }
+    .period-row:last-child { margin-bottom: 0; }
+    .period-row input {
+      padding: 7px 8px;
+      font-size: 13px;
+      background: #FFFFFF;
+    }
+    .period-dur-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      text-align: right;
+      white-space: nowrap;
+    }
+    .break-rule-box {
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      border-radius: 10px;
+      padding: 9px 10px;
+      margin-top: 9px;
+      font-size: 12px;
+      color: #92400E;
+    }
+    .break-rule-box.ok {
+      background: #ECFDF5;
+      border-color: #A7F3D0;
+      color: #065F46;
+    }
+    .break-rule-box.off {
+      background: #F8FAFC;
+      border-color: var(--border);
+      color: var(--text-muted);
+    }
+
+    /* Segmented selector */
+    .seg-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface-alt);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 6px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-family: inherit;
+      transition: 0.15s;
+    }
+    .seg-btn.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+    .seg-btn[data-val="0"].active { background: #475569; box-shadow: none; }
+    .seg-2 { grid-template-columns: 1fr 1fr; }
+
+    /* Instant calc banner */
+    .calc-banner {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: linear-gradient(135deg, #EFF6FF 0%, #F0FDF4 100%);
+      border: 1px solid #BFDBFE;
+      border-radius: 12px;
+      padding: 10px 7px;
+      margin-bottom: 13px;
+      text-align: center;
+    }
+    .calc-item .lbl {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+    }
+    .calc-item .val {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .calc-item .sub {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+    .calc-item .val.green { color: var(--success); }
+    .calc-item .val.blue { color: var(--primary); }
+    .calc-item .sub.warn { color: var(--warning); font-weight: 700; }
+
+    /* Calendar Grid */
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-bottom: 5px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+    .cal-cell {
+      min-height: 62px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #FFFFFF;
+      padding: 5px 4px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: border-color 0.12s, transform 0.08s;
+      position: relative;
+      overflow: hidden;
+    }
+    body.mode-wide .cal-cell { min-height: 78px; padding: 7px 6px; }
+    .cal-cell:active { transform: scale(0.97); }
+    .cal-cell:hover { border-color: var(--primary); }
+    .cal-cell.empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+    }
+    .cal-cell.weekend {
+      background: #F8FAFC;
+      border-color: #E2E8F0;
+    }
+    .cal-cell.today {
+      border: 2px solid var(--primary);
+    }
+    .cal-cell.worked {
+      background: #EFF6FF;
+      border-color: #93C5FD;
+    }
+    .cal-cell.half {
+      background: #F0F9FF;
+      border-color: #7DD3FC;
+    }
+    .cal-cell.off {
+      background: #F1F5F9;
+      border-color: #CBD5E1;
+    }
+    .cal-day-num {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .cal-cell.weekend .cal-day-num { color: #94A3B8; }
+    .cal-tag {
+      font-size: 10px;
+      font-weight: 800;
+      color: #FFFFFF;
+      padding: 2px 4px;
+      border-radius: 5px;
+      text-align: center;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cal-hrs {
+      font-size: 9px;
+      font-weight: 700;
+      color: #334155;
+      text-align: center;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .cal-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .cal-legend span { display: inline-flex; align-items: center; gap: 5px; }
+
+    /* KPI tiles */
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 13px;
+      box-shadow: var(--shadow);
+    }
+    .kpi .kpi-lbl { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+    .kpi .kpi-val {
+      font-size: 20px;
+      font-weight: 800;
+      margin-top: 3px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+    .kpi .kpi-sub { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+    .progress-bar {
+      height: 7px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 7px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2563EB, #10B981);
+      border-radius: 999px;
+      transition: width 0.3s;
+    }
+
+    /* Period Navigator */
+    .period-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .period-label {
+      font-size: 15px;
+      font-weight: 800;
+      text-transform: capitalize;
+    }
+
+    /* Bar Chart */
+    .chart-wrap {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 145px;
+      padding: 14px 4px 4px;
+      overflow-x: auto;
+    }
+    .bar-col {
+      flex: 1;
+      min-width: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      cursor: pointer;
+    }
+    .bar-track {
+      width: 100%;
+      max-width: 26px;
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .bar-fill {
+      width: 100%;
+      border-radius: 5px 5px 2px 2px;
+      background: var(--primary);
+      min-height: 2px;
+      transition: height 0.25s, opacity 0.15s;
+    }
+    .bar-fill.empty { background: #E2E8F0; height: 3px !important; }
+    .bar-fill.half { background: #38BDF8; }
+    .bar-fill.off { background: #CBD5E1; }
+    .bar-lbl {
+      font-size: 9px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 4px;
+      white-space: nowrap;
+    }
+    .chart-tooltip {
+      font-size: 12px;
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin-top: 8px;
+      display: none;
+    }
+    .chart-tooltip.show { display: block; }
+
+    /* Lists & Badges */
+    .row-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .row-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .row-item.clickable { cursor: pointer; }
+    .row-item.clickable:hover { background: var(--surface-alt); margin: 0 -8px; padding: 10px 8px; border-radius: 8px; }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .badge-gray { background: #E2E8F0; color: #475569; }
+    .badge-green { background: var(--success-soft); color: var(--success); }
+    .badge-amber { background: var(--warning-soft); color: var(--warning); }
+    .badge-purple { background: var(--purple-soft); color: var(--purple); }
+
+    /* Subtabs in Base */
+    .subtabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      overflow-x: auto;
+    }
+    .subtab {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    .subtab.active {
+      background: #0F172A;
+      color: #FFFFFF;
+      border-color: #0F172A;
+    }
+    .subpanel { display: none; }
+    .subpanel.active { display: block; }
+
+    /* Spreadsheet & Recap Tables */
+    .table-scroll {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #FFFFFF;
+    }
+    table.sheet {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    table.sheet th {
+      background: #F8FAFC;
+      color: #334155;
+      font-weight: 700;
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    table.sheet th.fx {
+      background: #EFF6FF;
+      color: #1D4ED8;
+    }
+    table.sheet td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #F1F5F9;
+      font-variant-numeric: tabular-nums;
+    }
+    table.sheet tr:hover td { background: #F8FAFC; }
+    table.sheet td.num { text-align: right; font-weight: 600; }
+    table.sheet tfoot td {
+      background: #EFF6FF;
+      font-weight: 800;
+      color: #0F172A;
+      border-top: 2px solid #93C5FD;
+      border-bottom: none;
+    }
+
+    /* Chips & Checkboxes */
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .chip:hover { border-color: var(--primary); color: var(--primary); }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 11px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+    .check-row input { width: 17px; height: 17px; accent-color: var(--primary); flex-shrink: 0; }
+
+    /* Bottom Navigation (5 tabs) */
+    .tab-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px calc(6px + var(--safe-bottom));
+      z-index: 30;
+    }
+    @media (min-width: 768px) {
+      .tab-bar { position: sticky; bottom: 0; }
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 5px 2px;
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .tab-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .tab-btn.active { color: var(--primary); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: calc(16px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      z-index: 100;
+      transition: transform 0.25s ease;
+      pointer-events: none;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #FFFFFF;
+      border-radius: 18px;
+      width: 100%;
+      max-width: 780px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+    }
+    .modal-box.compact { max-width: 410px; }
+    .modal-head {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .cra-sheet { background: #FFFFFF; color: #0F172A; font-size: 13px; }
+    .cra-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      border-bottom: 2px solid #0F172A;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+    .cra-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .cra-box {
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      padding: 10px;
+      background: #F8FAFC;
+    }
+    .cra-sigs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 22px;
+    }
+    .sig-box {
+      border: 1px dashed #94A3B8;
+      border-radius: 8px;
+      padding: 12px;
+      min-height: 82px;
+    }
+
+    @media print {
+      body { background: #FFFFFF !important; padding: 0 !important; }
+      .desktop-toolbar, .app-shell, .toast, .no-print { display: none !important; }
+      .modal-backdrop { position: static !important; display: block !important; background: none !important; padding: 0 !important; }
+      .modal-box { box-shadow: none !important; max-height: none !important; max-width: 100% !important; border-radius: 0 !important; }
+      .modal-head { display: none !important; }
+      .modal-body { padding: 0 !important; overflow: visible !important; }
+    }
+  </style>
+</head>
+<body class="mode-phone">
+
+  <!-- Desktop View Switcher -->
+  <div class="desktop-toolbar no-print">
+    <div class="brand-pill">
+      <span>TJM Tracker</span>
+      <span class="brand-badge">Périodes multiples · Pause min. 30m · Export Excel .xlsx</span>
+    </div>
+    <div class="view-switcher">
+      <button type="button" id="btnModePhone" class="active" onclick="setDesktopMode('phone')">Vue iPhone</button>
+      <button type="button" id="btnModeWide" onclick="setDesktopMode('wide')">Vue Large (Tableur)</button>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div>
+        <div class="header-title">TJM Tracker</div>
+        <div class="header-subtitle" id="headerSubtitle">Pointages &amp; revenus</div>
+      </div>
+      <div id="headerChronoBadge" class="status-chip">Hors-ligne prêt</div>
+    </header>
+
+    <!-- Main Views -->
+    <main class="app-main">
+
+      <!-- ==================== ONGLET 1 : POINTAGE ==================== -->
+      <section id="view-pointage" class="view-panel active">
+        <div class="two-col-wide">
+          <div>
+            <!-- Live Chrono with Lunch Stop & End Day -->
+            <div class="card chrono-card" id="chronoCard">
+              <div class="chrono-top">
+                <div>
+                  <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#94A3B8;" id="chronoModeLabel">Pointage en direct</div>
+                  <div class="chrono-time" id="chronoDisplay">00:00:00</div>
+                  <div class="chrono-meta" id="chronoMeta">Prêt à démarrer votre journée</div>
+                </div>
+                <div style="text-align:right;font-size:11px;color:#CBD5E1;" id="chronoRightInfo"></div>
+              </div>
+              <div class="chrono-pills" id="chronoPeriodsPills"></div>
+
+              <!-- Action buttons -->
+              <div class="chrono-actions single" id="chronoActions">
+                <button type="button" class="btn btn-success" id="btnChronoStart" onclick="chronoStartWork()">▶ Pointer Arrivée</button>
+              </div>
+              <div style="margin-top:8px;text-align:right;" id="chronoCancelWrap" hidden>
+                <button type="button" class="btn btn-dark-ghost btn-xs" onclick="chronoCancel()">Annuler le pointage en cours</button>
+              </div>
+            </div>
+
+            <!-- Instant Calc Summary -->
+            <div class="calc-banner">
+              <div class="calc-item">
+                <div class="lbl">Présence Nette</div>
+                <div class="val" id="calcHours">0h00</div>
+                <div class="sub" id="calcBreakSub">Pause : 0m</div>
+              </div>
+              <div class="calc-item">
+                <div class="lbl">CA Brut</div>
+                <div class="val blue" id="calcGross">0 €</div>
+                <div class="sub" id="calcRawSub">Brut : 0h00</div>
+              </div>
+              <div class="calc-item">
+                <div class="lbl">Net Est.</div>
+                <div class="val green" id="calcNet">0 €</div>
+                <div class="sub" id="calcTaxInfo">-23 %</div>
+              </div>
+              <div class="calc-item">
+                <div class="lbl">Taux / h</div>
+                <div class="val" id="calcHourly">—</div>
+                <div class="sub">Réel net</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Entry Form with Multi-Periods -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Saisie de la journée</div>
+              <span class="badge" id="entryStatusBadge">Nouvelle saisie</span>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="fDate">Date</label>
+                <input type="date" id="fDate" class="input" onchange="loadEntryForDate(this.value)" />
+              </div>
+              <div class="field">
+                <label for="fClient">Client / Mission</label>
+                <select id="fClient" onchange="onClientChange()"></select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Jour facturable</label>
+              <div class="seg-group" id="dayFactorGroup">
+                <button type="button" class="seg-btn active" data-val="1" onclick="setDayFactor(1)">1 j (Plein)</button>
+                <button type="button" class="seg-btn" data-val="0.5" onclick="setDayFactor(0.5)">0,5 j (Demi)</button>
+                <button type="button" class="seg-btn" data-val="0" onclick="setDayFactor(0)">0 j (Off)</button>
+              </div>
+            </div>
+
+            <!-- Multi-Period Editor -->
+            <div class="field">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
+                <label style="margin:0;">Périodes de travail</label>
+                <div style="display:flex;gap:5px;">
+                  <button type="button" class="btn btn-ghost btn-xs" onclick="applyStandardSplitPeriods()">Matin + Après-midi</button>
+                  <button type="button" class="btn btn-primary btn-xs" onclick="addPeriodRow()">+ Période</button>
+                </div>
+              </div>
+              <div class="periods-box">
+                <div style="display:grid;grid-template-columns:1.05fr 0.95fr 0.95fr auto;gap:6px;font-size:10px;font-weight:700;color:var(--text-muted);margin-bottom:5px;padding:0 2px;">
+                  <span>Libellé</span><span>Début</span><span>Fin</span><span></span>
+                </div>
+                <div id="periodsEditor"></div>
+
+                <!-- Mandatory 30-min break status & toggle -->
+                <div class="break-rule-box" id="breakRuleFeedback"></div>
+                <label style="display:flex;align-items:center;gap:7px;margin-top:8px;font-size:12px;color:var(--text);cursor:pointer;">
+                  <input type="checkbox" id="fApplyMinBreak" checked onchange="updateLiveCalc()" style="width:15px;height:15px;accent-color:var(--primary);" />
+                  <span id="minBreakCheckLabel">Appliquer la pause min. obligatoire (30 min) si aucune pause suffisante</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="fTjm">TJM du jour (€)</label>
+                <input type="number" id="fTjm" class="input" min="0" step="10" oninput="updateLiveCalc()" />
+              </div>
+              <div class="field">
+                <label for="fPlace">Mode / Lieu</label>
+                <select id="fPlace">
+                  <option value="Bureau">Bureau / Client</option>
+                  <option value="Télétravail">Télétravail</option>
+                  <option value="Déplacement">Déplacement</option>
+                  <option value="Congé / Off">Congé / Off</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="customFieldsForm"></div>
+
+            <div class="field">
+              <label for="fNote">Notes / Activité réalisée</label>
+              <textarea id="fNote" placeholder="Ex: Atelier client, développement, mise en production..."></textarea>
+            </div>
+
+            <div style="display:flex;gap:8px;margin-top:12px;">
+              <button type="button" class="btn btn-primary btn-block" onclick="saveCurrentEntry()">Enregistrer la journée</button>
+              <button type="button" class="btn btn-danger-soft" id="btnDeleteEntry" onclick="deleteCurrentEntry()" style="display:none;">Supprimer</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dedicated Recap Table of Clockings -->
+        <div class="card">
+          <div class="card-header" style="flex-wrap:wrap;">
+            <div class="card-title">Tableau récapitulatif des pointages</div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button type="button" class="btn btn-ghost btn-xs" onclick="shiftRecapMonth(-1)">◀</button>
+              <span id="recapMonthLabel" style="font-size:12px;font-weight:700;text-transform:capitalize;min-width:105px;text-align:center;">—</span>
+              <button type="button" class="btn btn-ghost btn-xs" onclick="shiftRecapMonth(1)">▶</button>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="sheet" id="pointageRecapTable"></table>
+          </div>
+          <div class="muted" style="margin-top:7px;">Touchez une ligne pour la modifier. La colonne <strong>Décompte min.</strong> applique automatiquement la règle des <span id="recapMinRuleText">30</span> min si la pause réelle est inférieure.</div>
+        </div>
+      </section>
+
+      <!-- ==================== ONGLET 2 : CALENDRIER & EXPORT CLIENT ==================== -->
+      <section id="view-calendar" class="view-panel">
+        <div class="card">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+            <div class="period-nav">
+              <button type="button" class="btn btn-ghost btn-sm" onclick="shiftCalMonth(-1)">◀</button>
+              <span class="period-label" id="calPeriodLabel">—</span>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="shiftCalMonth(1)">▶</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex:1;justify-content:flex-end;min-width:170px;">
+              <select id="calClientFilter" class="input" style="max-width:230px;padding:7px 10px;font-size:13px;" onchange="renderCalendarView()"></select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Monthly Calendar KPIs -->
+        <div class="grid-4" style="margin-bottom:13px;">
+          <div class="kpi">
+            <div class="kpi-lbl">Jours travaillés</div>
+            <div class="kpi-val" style="color:var(--primary);" id="calKpiDays">0 j</div>
+            <div class="kpi-sub" id="calKpiWorkdays">Sur 0 jours ouvrés</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl">Détail unités</div>
+            <div class="kpi-val" id="calKpiSplit">0 / 0</div>
+            <div class="kpi-sub">Pleins / Demi-journées</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl">Présence nette</div>
+            <div class="kpi-val" id="calKpiHours">0h00</div>
+            <div class="kpi-sub" id="calKpiDeduct">Décomptes 30m : 0</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl">Total HT / Brut</div>
+            <div class="kpi-val" style="color:var(--success);" id="calKpiGross">0 €</div>
+            <div class="kpi-sub" id="calKpiClientSub">Tous clients</div>
+          </div>
+        </div>
+
+        <div class="two-col-wide">
+          <!-- Calendar Grid Card -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Calendrier mensuel des jours travaillés</div>
+              <span class="muted">Touchez un jour</span>
+            </div>
+            <div class="cal-weekdays">
+              <div>Lun</div><div>Mar</div><div>Mer</div><div>Jeu</div><div>Ven</div><div>Sam</div><div>Dim</div>
+            </div>
+            <div class="cal-grid" id="calGrid"></div>
+            <div class="cal-legend">
+              <span><span class="dot" style="background:#2563EB;"></span> Jour plein (1 j)</span>
+              <span><span class="dot" style="background:#0284C7;"></span> Demi-journée (0,5 j)</span>
+              <span><span class="dot" style="background:#94A3B8;"></span> Congé / Off</span>
+              <span><strong style="color:var(--warning);">!</strong> Pause min. 30m décomptée</span>
+            </div>
+          </div>
+
+          <!-- Client Validation Export Card -->
+          <div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Validation Client — Export Excel</div>
+                <span class="badge badge-green">.xlsx natif</span>
+              </div>
+              <div class="muted" style="margin-bottom:10px;">
+                Génère un classeur Microsoft Excel prêt à envoyer à votre client pour faire valider vos jours travaillés du mois, avec :
+              </div>
+              <ul style="margin:0 0 12px;padding-left:18px;font-size:12px;color:var(--text-muted);line-height:1.6;">
+                <li><strong>Feuille 1 (Validation_Client) :</strong> calendrier complet du 1er au dernier jour du mois, statuts, unités, périodes, présence nette, totaux <code>=SOMME(...)</code> et encadré de signature.</li>
+                <li><strong>Feuille 2 (Recap_Pointages) :</strong> récapitulatif détaillé de chaque pointage (périodes, pause réelle, décompte 30 min obligatoire, présence nette).</li>
+              </ul>
+
+              <label class="check-row" style="margin-bottom:11px;">
+                <input type="checkbox" id="calIncludeFinance" />
+                <span style="font-size:12px;font-weight:600;">Inclure le TJM et les montants HT dans l'Excel client</span>
+              </label>
+
+              <div style="display:grid;gap:8px;">
+                <button type="button" class="btn btn-success btn-block" onclick="exportClientExcelXLSX()">📊 Exporter Excel Client (.xlsx)</button>
+                <div class="grid-2">
+                  <button type="button" class="btn btn-primary btn-sm" onclick="openCraModal('calendar')">📄 Aperçu CRA (PDF)</button>
+                  <button type="button" class="btn btn-ghost btn-sm" onclick="exportCSV('calendar')">Exporter CSV</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Summary of worked days in selected calendar month -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Liste des jours du mois</div>
+                <span class="muted" id="calListCount">0 jour</span>
+              </div>
+              <div id="calMonthList" style="max-height:290px;overflow-y:auto;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== ONGLET 3 : MOIS / ANNÉE ==================== -->
+      <section id="view-dashboard" class="view-panel">
+        <div class="card">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+            <div class="seg-group seg-2" style="width:190px;">
+              <button type="button" class="seg-btn active" id="btnPeriodMonth" onclick="setDashMode('month')">Mois</button>
+              <button type="button" class="seg-btn" id="btnPeriodYear" onclick="setDashMode('year')">Année</button>
+            </div>
+            <div class="period-nav">
+              <button type="button" class="btn btn-ghost btn-sm" onclick="shiftPeriod(-1)">◀</button>
+              <span class="period-label" id="dashPeriodLabel">—</span>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="shiftPeriod(1)">▶</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-4" style="margin-bottom:13px;">
+          <div class="kpi">
+            <div class="kpi-lbl">Jours travaillés</div>
+            <div class="kpi-val" id="kpiDays">0 j</div>
+            <div class="kpi-sub" id="kpiDaysSub">Objectif : 20 j</div>
+            <div class="progress-bar"><div class="progress-fill" id="kpiDaysBar" style="width:0%;"></div></div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl">CA Brut période</div>
+            <div class="kpi-val" style="color:var(--primary);" id="kpiGross">0 €</div>
+            <div class="kpi-sub" id="kpiBonusSub">Dont frais/bonus : 0 €</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl">Net estimé</div>
+            <div class="kpi-val" style="color:var(--success);" id="kpiNet">0 €</div>
+            <div class="kpi-sub" id="kpiTaxSub">Charges : 23 %</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl">Présence &amp; Taux réel</div>
+            <div class="kpi-val" id="kpiHours">0h00</div>
+            <div class="kpi-sub" id="kpiHourlySub">— €/h · — h/j</div>
+          </div>
+        </div>
+
+        <div class="two-col-wide">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" id="chartTitle">Activité journalière</div>
+              <span class="muted">Touchez une barre</span>
+            </div>
+            <div class="chart-wrap" id="dashChart"></div>
+            <div class="chart-tooltip" id="chartTooltip"></div>
+          </div>
+
+          <div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Répartition par client</div>
+              </div>
+              <div id="clientBreakdown"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Exports rapides</div>
+              </div>
+              <div class="grid-2">
+                <button type="button" class="btn btn-primary" onclick="openCraModal('dashboard')">Générer CRA (PDF)</button>
+                <button type="button" class="btn btn-ghost" onclick="exportCSV('all')">Tout exporter (.csv)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Historique de la période</div>
+            <span class="muted" id="historyCount">0 entrée</span>
+          </div>
+          <div id="dashHistory"></div>
+        </div>
+      </section>
+
+      <!-- ==================== ONGLET 4 : BASE (APPSHEET / GLIDE) ==================== -->
+      <section id="view-base" class="view-panel">
+        <div class="subtabs">
+          <button type="button" class="subtab active" data-sub="journal" onclick="setBaseTab('journal')">Journal_Presence</button>
+          <button type="button" class="subtab" data-sub="clients" onclick="setBaseTab('clients')">Clients_Missions</button>
+          <button type="button" class="subtab" data-sub="columns" onclick="setBaseTab('columns')">Colonnes +</button>
+        </div>
+
+        <div id="sub-journal" class="subpanel active">
+          <div class="card">
+            <div class="card-header" style="flex-wrap:wrap;">
+              <div class="card-title">Table Journal_Presence <span class="badge badge-purple" id="tableRowCount">0</span></div>
+              <div style="display:flex;gap:6px;flex:1;justify-content:flex-end;min-width:200px;">
+                <input type="text" id="tableSearch" class="input" placeholder="Filtrer par date, client, note..." style="padding:7px 10px;font-size:13px;max-width:240px;" oninput="renderJournalTable()" />
+                <button type="button" class="btn btn-ghost btn-sm" onclick="exportCSV('all')">CSV</button>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="sheet" id="journalTable"></table>
+            </div>
+            <div class="muted" style="margin-top:8px;">Les colonnes bleues <strong>f(x)</strong> sont recalculées automatiquement (y compris le décompte de la pause minimum obligatoire).</div>
+          </div>
+        </div>
+
+        <div id="sub-clients" class="subpanel">
+          <div class="two-col-wide">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title" id="clientFormTitle">Ajouter un client / mission</div>
+              </div>
+              <input type="hidden" id="cEditId" value="" />
+              <div class="field">
+                <label for="cName">Nom du client ou de la mission</label>
+                <input type="text" id="cName" class="input" placeholder="Ex: Acme Corp — Audit" />
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="cTjm">TJM par défaut (€)</label>
+                  <input type="number" id="cTjm" class="input" min="0" step="10" placeholder="600" />
+                </div>
+                <div class="field">
+                  <label for="cColor">Couleur</label>
+                  <input type="color" id="cColor" class="input" value="#2563EB" style="height:40px;padding:4px;" />
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="btn btn-primary btn-block" onclick="saveClient()">Enregistrer client</button>
+                <button type="button" class="btn btn-ghost" id="btnCancelClientEdit" onclick="resetClientForm()" style="display:none;">Annuler</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Table Clients_Missions</div>
+              </div>
+              <div id="clientsList"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="sub-columns" class="subpanel">
+          <div class="two-col-wide">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Nouvelle colonne personnalisée</div>
+              </div>
+              <div class="muted" style="margin-bottom:10px;">Chaque colonne ajoutée ici apparaît dans <strong>Pointage</strong>, <strong>Journal_Presence</strong> et l'export <strong>CSV</strong>.</div>
+              <div class="field">
+                <label for="colName">Nom de la colonne</label>
+                <input type="text" id="colName" class="input" placeholder="Ex: Frais repas, Astreinte, Ticket..." />
+              </div>
+              <div class="field">
+                <label for="colType">Type de données</label>
+                <select id="colType" onchange="toggleColOptionsField()">
+                  <option value="text">Texte</option>
+                  <option value="number">Nombre</option>
+                  <option value="money">Frais / Bonus (€ ajouté au CA)</option>
+                  <option value="select">Liste déroulante</option>
+                  <option value="boolean">Case à cocher (Oui/Non)</option>
+                </select>
+              </div>
+              <div class="field" id="colOptionsWrap" style="display:none;">
+                <label for="colOptions">Options (séparées par des virgules)</label>
+                <input type="text" id="colOptions" class="input" placeholder="Ex: Standard, Urgent, Astreinte" />
+              </div>
+              <button type="button" class="btn btn-primary btn-block" onclick="addCustomColumn()">+ Ajouter la colonne</button>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Colonnes actives</div>
+              </div>
+              <div id="customColsList"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== ONGLET 5 : RÉGLAGES ==================== -->
+      <section id="view-settings" class="view-panel">
+        <div class="two-col-wide">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Paramètres financiers &amp; règles de pause</div>
+            </div>
+            <div class="field">
+              <label for="sOwner">Votre nom / Société (Excel client &amp; CRA PDF)</label>
+              <input type="text" id="sOwner" class="input" placeholder="Ex: Alex Martin — Consultant Indépendant" />
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="sDefaultTjm">TJM par défaut (€)</label>
+                <input type="number" id="sDefaultTjm" class="input" min="0" step="10" />
+              </div>
+              <div class="field">
+                <label for="sGoalDays">Objectif jours / mois</label>
+                <input type="number" id="sGoalDays" class="input" min="1" max="31" step="0.5" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="sTaxRate">Taux estimé de charges (%)</label>
+              <input type="number" id="sTaxRate" class="input" min="0" max="80" step="0.5" />
+              <div class="chips">
+                <button type="button" class="chip" onclick="setTaxPreset(0)">0 % Brut</button>
+                <button type="button" class="chip" onclick="setTaxPreset(23)">23 % Micro</button>
+                <button type="button" class="chip" onclick="setTaxPreset(45)">45 % Société</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="sMinBreak">Pause minimum obligatoire (minutes)</label>
+              <input type="number" id="sMinBreak" class="input" min="0" max="180" step="5" />
+              <div class="muted" style="margin-top:4px;">Si aucune pause (ou une pause inférieure à ce seuil) n'est pointée dans la journée, le complément est automatiquement décompté du temps de présence.</div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="sDefMorningStart">Matin défaut (début)</label>
+                <input type="time" id="sDefMorningStart" class="input" />
+              </div>
+              <div class="field">
+                <label for="sDefMorningEnd">Matin défaut (fin)</label>
+                <input type="time" id="sDefMorningEnd" class="input" />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="sDefAfternoonStart">Après-midi (début)</label>
+                <input type="time" id="sDefAfternoonStart" class="input" />
+              </div>
+              <div class="field">
+                <label for="sDefAfternoonEnd">Après-midi (fin)</label>
+                <input type="time" id="sDefAfternoonEnd" class="input" />
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary btn-block" onclick="saveSettings()">Enregistrer les réglages</button>
+          </div>
+
+          <div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Sauvegarde &amp; Restauration (JSON)</div>
+              </div>
+              <div class="muted" style="margin-bottom:10px;">Toutes vos données restent stockées localement sur votre appareil. Exportez régulièrement une sauvegarde `.json`.</div>
+              <div class="grid-2" style="margin-bottom:10px;">
+                <button type="button" class="btn btn-primary" onclick="exportBackupJSON()">Télécharger sauvegarde</button>
+                <label class="btn btn-ghost" style="cursor:pointer;">
+                  Restaurer JSON
+                  <input type="file" accept=".json,application/json" style="display:none;" onchange="importBackupJSON(event)" />
+                </label>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--border);">
+                <button type="button" class="btn btn-ghost btn-sm" onclick="loadDemoData()">Charger données démo</button>
+                <button type="button" class="btn btn-danger-soft btn-sm" onclick="clearAllEntries()">Effacer le journal</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Installer sur l'écran d'accueil iPhone</div>
+              </div>
+              <ol style="margin:0;padding-left:18px;font-size:13px;color:var(--text-muted);line-height:1.6;">
+                <li>Renommez ce fichier en <strong>index.html</strong> et déposez son dossier sur <em>Netlify Drop</em> ou <em>GitHub Pages</em>.</li>
+                <li>Ouvrez votre lien HTTPS dans <strong>Safari</strong> sur iPhone.</li>
+                <li>Touchez <strong>Partager → Sur l'écran d'accueil</strong>.</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Tab Bar (5 tabs) -->
+    <nav class="tab-bar no-print">
+      <button type="button" class="tab-btn active" data-tab="pointage" onclick="switchTab('pointage')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+        <span>Pointage</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="calendar" onclick="switchTab('calendar')">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>
+        <span>Calendrier</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="dashboard" onclick="switchTab('dashboard')">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>Mois</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="base" onclick="switchTab('base')">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+        <span>Base</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="settings" onclick="switchTab('settings')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Réglages</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Quick Day Action Modal (Calendar click) -->
+  <div class="modal-backdrop no-print" id="calDayModal" onclick="if(event.target===this) closeCalDayModal()">
+    <div class="modal-box compact">
+      <div class="modal-head">
+        <strong id="calModalTitle">Journée</strong>
+        <button type="button" class="btn btn-ghost btn-xs" onclick="closeCalDayModal()">Fermer</button>
+      </div>
+      <div class="modal-body">
+        <div id="calModalSummary" style="margin-bottom:12px;font-size:13px;"></div>
+        <div class="field">
+          <label for="calQuickClient">Client pour validation rapide</label>
+          <select id="calQuickClient"></select>
+        </div>
+        <div class="grid-3" style="margin-bottom:10px;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="quickSetCalDay(1)">1 j Plein</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="quickSetCalDay(0.5)">0,5 j Demi</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="quickSetCalDay(0)">0 j Off</button>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn btn-success btn-block btn-sm" onclick="editCalDayInPointage()">Éditer périodes / pointage</button>
+          <button type="button" class="btn btn-danger-soft btn-sm" id="calModalDelBtn" onclick="quickDeleteCalDay()">Effacer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CRA PDF Modal -->
+  <div class="modal-backdrop" id="craModal" onclick="if(event.target===this) closeCraModal()">
+    <div class="modal-box">
+      <div class="modal-head no-print">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <strong>Aperçu CRA (Validation Client)</strong>
+          <select id="craClientFilter" class="input" style="width:auto;padding:5px 9px;font-size:12px;" onchange="renderCraContent()"></select>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">Imprimer / PDF</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="closeCraModal()">Fermer</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="cra-sheet" id="craSheetContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'tjm_tracker_v2_data';
+
+    const DEFAULT_STATE = {
+      settings: {
+        ownerName: 'Consultant Indépendant',
+        defaultTjm: 600,
+        taxRate: 23,
+        goalDays: 20,
+        minMandatoryBreak: 30,
+        defaultMorningStart: '09:00',
+        defaultMorningEnd: '12:30',
+        defaultAfternoonStart: '13:30',
+        defaultAfternoonEnd: '18:00'
+      },
+      clients: [
+        { id: 'c1', name: 'Client Principal', tjm: 600, color: '#2563EB' },
+        { id: 'c2', name: 'Mission Conseil', tjm: 750, color: '#059669' }
+      ],
+      customColumns: [
+        { id: 'col_frais', name: 'Frais / Bonus', type: 'money', options: [] }
+      ],
+      entries: [],
+      chrono: {
+        status: 'idle', // 'idle' | 'working' | 'lunch'
+        dateStr: null,
+        currentPeriodStartTs: null,
+        currentPeriodLabel: 'Matin',
+        lunchStartTs: null,
+        completedPeriods: []
+      }
+    };
+
+    let state = loadState();
+    let currentDayFactor = 1;
+    let draftPeriods = [];
+    let recapDate = new Date();
+    let calDate = new Date();
+    let dashDate = new Date();
+    let dashMode = 'month';
+    let selectedCalDateStr = null;
+    let craSourceContext = 'calendar';
+
+    // ==================== PERSISTENCE & MIGRATION ====================
+    function normalizeEntry(e) {
+      const copy = Object.assign({}, e);
+      if (!Array.isArray(copy.periods) || !copy.periods.length) {
+        if (copy.startTime && copy.endTime) {
+          copy.periods = [{ label: 'Journée', start: copy.startTime, end: copy.endTime }];
+        } else {
+          copy.periods = [];
+        }
+      }
+      if (typeof copy.applyMinBreak !== 'boolean') copy.applyMinBreak = true;
+      if (!copy.custom || typeof copy.custom !== 'object') copy.custom = {};
+      return copy;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        const settings = Object.assign({}, DEFAULT_STATE.settings, parsed.settings || {});
+        if (settings.minMandatoryBreak == null) settings.minMandatoryBreak = 30;
+        const clients = Array.isArray(parsed.clients) && parsed.clients.length
+          ? parsed.clients
+          : JSON.parse(JSON.stringify(DEFAULT_STATE.clients));
+        const customColumns = Array.isArray(parsed.customColumns) ? parsed.customColumns : [];
+        const entries = Array.isArray(parsed.entries) ? parsed.entries.map(normalizeEntry) : [];
+        let chrono = Object.assign({}, DEFAULT_STATE.chrono, parsed.chrono || {});
+        if (!['idle', 'working', 'lunch'].includes(chrono.status)) {
+          chrono = Object.assign({}, DEFAULT_STATE.chrono);
+        }
+        return { settings, clients, customColumns, entries, chrono };
+      } catch (err) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function persist() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Impossible de sauvegarder (stockage plein)');
+      }
+    }
+
+    // ==================== CORE UTILS & MANDATORY 30-MIN BREAK ====================
+    function todayStr() {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    function fmtTimeFromDate(d) {
+      return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    }
+
+    function parseMinutes(hhmm) {
+      if (!hhmm || !hhmm.includes(':')) return null;
+      const parts = hhmm.split(':');
+      const h = Number(parts[0]), m = Number(parts[1]);
+      if (Number.isNaN(h) || Number.isNaN(m)) return null;
+      return h * 60 + m;
+    }
+
+    function periodDurationMins(p) {
+      const s = parseMinutes(p.start);
+      const e = parseMinutes(p.end);
+      if (s === null || e === null) return 0;
+      let diff = e - s;
+      if (diff < 0) diff += 24 * 60;
+      return Math.max(0, diff);
+    }
+
+    function fmtHours(mins) {
+      const m = Math.max(0, Math.round(mins || 0));
+      const h = Math.floor(m / 60);
+      const r = m % 60;
+      return h + 'h' + String(r).padStart(2, '0');
+    }
+
+    function fmtMinsLabel(mins) {
+      const m = Math.max(0, Math.round(mins || 0));
+      if (m === 0) return '0 min';
+      if (m < 60) return m + ' min';
+      const h = Math.floor(m / 60);
+      const r = m % 60;
+      return h + 'h' + String(r).padStart(2, '0');
+    }
+
+    function fmtEuro(val) {
+      return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(val || 0);
+    }
+
+    function fmtNum(val, dec = 1) {
+      return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: dec }).format(val || 0);
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getClient(id) {
+      return state.clients.find(c => c.id === id) || state.clients[0] || { id: '', name: 'Sans client', tjm: state.settings.defaultTjm, color: '#64748B' };
+    }
+
+    function formatPeriodsShort(periods) {
+      const valid = (periods || []).filter(p => p.start && p.end);
+      if (!valid.length) return '—';
+      return valid.map(p => `${p.start}–${p.end}`).join(' / ');
+    }
+
+    function formatPeriodsLabeled(periods) {
+      const valid = (periods || []).filter(p => p.start && p.end);
+      if (!valid.length) return '—';
+      return valid.map(p => (p.label ? p.label + ' ' : '') + p.start + '–' + p.end).join(' · ');
+    }
+
+    function computeEntryMetrics(entry) {
+      const periods = Array.isArray(entry.periods) ? entry.periods : [];
+      const valid = periods
+        .map(p => ({ label: p.label || '', start: p.start, end: p.end, s: parseMinutes(p.start), e: parseMinutes(p.end), dur: periodDurationMins(p) }))
+        .filter(p => p.s !== null && p.e !== null && p.dur > 0);
+
+      const rawWorkedMins = valid.reduce((acc, p) => acc + p.dur, 0);
+
+      // Compute real break as positive gaps between chronologically ordered periods
+      let realBreakMins = 0;
+      if (valid.length >= 2) {
+        const sorted = [...valid].sort((a, b) => a.s - b.s);
+        for (let i = 1; i < sorted.length; i++) {
+          const prevEnd = sorted[i - 1].e < sorted[i - 1].s ? sorted[i - 1].e + 1440 : sorted[i - 1].e;
+          const gap = sorted[i].s - prevEnd;
+          if (gap > 0) realBreakMins += gap;
+        }
+      }
+
+      const minBreakRule = Number(state.settings.minMandatoryBreak ?? 30);
+      const applyRule = entry.applyMinBreak !== false && rawWorkedMins > 0 && Number(entry.dayFactor) !== 0 && minBreakRule > 0;
+      let mandatoryDeductionMins = 0;
+      if (applyRule && realBreakMins < minBreakRule) {
+        mandatoryDeductionMins = Math.min(rawWorkedMins, minBreakRule - realBreakMins);
+      }
+
+      const effectiveBreakMins = realBreakMins + mandatoryDeductionMins;
+      const netMins = Math.max(0, rawWorkedMins - mandatoryDeductionMins);
+      const hours = netMins / 60;
+
+      const baseGross = (Number(entry.dayFactor) || 0) * (Number(entry.tjm) || 0);
+      let bonus = 0;
+      const cf = entry.custom || {};
+      state.customColumns.forEach(col => {
+        if (col.type === 'money') bonus += Number(cf[col.id]) || 0;
+      });
+      const gross = baseGross + bonus;
+      const taxRate = Number(state.settings.taxRate) || 0;
+      const net = gross * (1 - taxRate / 100);
+      const hourly = hours > 0 ? gross / hours : 0;
+
+      return {
+        rawWorkedMins,
+        realBreakMins,
+        mandatoryDeductionMins,
+        effectiveBreakMins,
+        mins: netMins,
+        hours,
+        baseGross,
+        bonus,
+        gross,
+        net,
+        hourly,
+        validCount: valid.length
+      };
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    // ==================== NAVIGATION ====================
+    function setDesktopMode(mode) {
+      document.body.classList.remove('mode-phone', 'mode-wide');
+      document.body.classList.add(mode === 'wide' ? 'mode-wide' : 'mode-phone');
+      document.getElementById('btnModePhone').classList.toggle('active', mode !== 'wide');
+      document.getElementById('btnModeWide').classList.toggle('active', mode === 'wide');
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('view-' + tab).classList.add('active');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+
+      if (tab === 'pointage') renderPointageRecapTable();
+      if (tab === 'calendar') renderCalendarView();
+      if (tab === 'dashboard') renderDashboard();
+      if (tab === 'base') {
+        renderJournalTable();
+        renderClientsList();
+        renderCustomColsList();
+      }
+      if (tab === 'settings') populateSettingsForm();
+    }
+
+    function setBaseTab(sub) {
+      document.querySelectorAll('.subtab').forEach(b => b.classList.toggle('active', b.dataset.sub === sub));
+      document.querySelectorAll('.subpanel').forEach(p => p.classList.remove('active'));
+      document.getElementById('sub-' + sub).classList.add('active');
+    }
+
+    // ==================== CHRONO : ARRÊT PAUSE DE MIDI & TERMINER LA JOURNÉE ====================
+    function nextPeriodLabel(count) {
+      if (count === 0) return 'Matin';
+      if (count === 1) return 'Après-midi';
+      if (count === 2) return 'Soir';
+      return 'Période ' + (count + 1);
+    }
+
+    function chronoStartWork() {
+      const now = Date.now();
+      const c = state.chrono;
+      if (c.status === 'idle') {
+        const dStr = todayStr();
+        const existing = state.entries.find(e => e.date === dStr);
+        const existingPeriods = existing && Array.isArray(existing.periods)
+          ? existing.periods.filter(p => p.start && p.end).map(p => Object.assign({}, p))
+          : [];
+        state.chrono = {
+          status: 'working',
+          dateStr: dStr,
+          currentPeriodStartTs: now,
+          currentPeriodLabel: nextPeriodLabel(existingPeriods.length),
+          lunchStartTs: null,
+          completedPeriods: existingPeriods
+        };
+      } else if (c.status === 'lunch') {
+        c.status = 'working';
+        c.currentPeriodStartTs = now;
+        c.currentPeriodLabel = nextPeriodLabel(c.completedPeriods.length);
+        c.lunchStartTs = null;
+      }
+      persist();
+      document.getElementById('fDate').value = state.chrono.dateStr;
+      updateChronoUI();
+      showToast('Période « ' + state.chrono.currentPeriodLabel + ' » démarrée à ' + fmtTimeFromDate(new Date(now)));
+    }
+
+    function chronoStopForLunch() {
+      const c = state.chrono;
+      if (c.status !== 'working' || !c.currentPeriodStartTs) return;
+      const now = Date.now();
+      const closedPeriod = {
+        label: c.currentPeriodLabel || nextPeriodLabel(c.completedPeriods.length),
+        start: fmtTimeFromDate(new Date(c.currentPeriodStartTs)),
+        end: fmtTimeFromDate(new Date(now))
+      };
+      c.completedPeriods.push(closedPeriod);
+      c.status = 'lunch';
+      c.currentPeriodStartTs = null;
+      c.lunchStartTs = now;
+      persist();
+
+      // Sync completed periods into form so user immediately sees the recorded morning period
+      document.getElementById('fDate').value = c.dateStr || todayStr();
+      draftPeriods = c.completedPeriods.map(p => Object.assign({}, p));
+      renderPeriodsEditor();
+      updateLiveCalc();
+      updateChronoUI();
+      showToast('Arrêt pause de midi (' + closedPeriod.start + '–' + closedPeriod.end + ')');
+    }
+
+    function chronoFinishDay() {
+      const c = state.chrono;
+      if (c.status === 'idle') return;
+      const now = Date.now();
+      const dateStr = c.dateStr || todayStr();
+      const finalPeriods = (c.completedPeriods || []).map(p => Object.assign({}, p));
+
+      if (c.status === 'working' && c.currentPeriodStartTs) {
+        finalPeriods.push({
+          label: c.currentPeriodLabel || nextPeriodLabel(finalPeriods.length),
+          start: fmtTimeFromDate(new Date(c.currentPeriodStartTs)),
+          end: fmtTimeFromDate(new Date(now))
+        });
+      }
+
+      state.chrono = Object.assign({}, DEFAULT_STATE.chrono);
+      persist();
+
+      document.getElementById('fDate').value = dateStr;
+      loadEntryForDate(dateStr);
+      draftPeriods = finalPeriods.length ? finalPeriods : [{ label: 'Journée', start: fmtTimeFromDate(new Date(now)), end: fmtTimeFromDate(new Date(now)) }];
+      renderPeriodsEditor();
+      updateLiveCalc();
+      saveCurrentEntry(true);
+      updateChronoUI();
+      showToast('Journée terminée et pointage enregistré !');
+    }
+
+    function chronoCancel() {
+      if (!confirm('Annuler le pointage en cours ?')) return;
+      state.chrono = Object.assign({}, DEFAULT_STATE.chrono);
+      persist();
+      updateChronoUI();
+      showToast('Pointage en cours annulé');
+    }
+
+    function formatHMS(ms) {
+      const sec = Math.max(0, Math.floor(ms / 1000));
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    }
+
+    function updateChronoUI() {
+      const c = state.chrono;
+      const card = document.getElementById('chronoCard');
+      const modeLbl = document.getElementById('chronoModeLabel');
+      const display = document.getElementById('chronoDisplay');
+      const meta = document.getElementById('chronoMeta');
+      const rightInfo = document.getElementById('chronoRightInfo');
+      const pills = document.getElementById('chronoPeriodsPills');
+      const actions = document.getElementById('chronoActions');
+      const cancelWrap = document.getElementById('chronoCancelWrap');
+      const badge = document.getElementById('headerChronoBadge');
+
+      const completedMins = (c.completedPeriods || []).reduce((acc, p) => acc + periodDurationMins(p), 0);
+
+      if (c.status === 'idle') {
+        card.classList.remove('lunch-mode');
+        modeLbl.textContent = 'Pointage en direct';
+        display.textContent = '00:00:00';
+        meta.textContent = 'Prêt à démarrer une période de travail';
+        rightInfo.textContent = 'Pause min. : ' + state.settings.minMandatoryBreak + ' min';
+        pills.innerHTML = '';
+        actions.className = 'chrono-actions single';
+        actions.innerHTML = `<button type="button" class="btn btn-success" onclick="chronoStartWork()">▶ Pointer Arrivée</button>`;
+        cancelWrap.hidden = true;
+        badge.className = 'status-chip';
+        badge.innerHTML = 'Hors-ligne prêt';
+        return;
+      }
+
+      const now = Date.now();
+      pills.innerHTML = (c.completedPeriods || []).map(p =>
+        `<span class="chrono-pill">✓ ${escapeHtml(p.label)} : ${p.start}–${p.end} (${fmtHours(periodDurationMins(p))})</span>`
+      ).join('');
+
+      cancelWrap.hidden = false;
+
+      if (c.status === 'working') {
+        card.classList.remove('lunch-mode');
+        const activeMs = Math.max(0, now - (c.currentPeriodStartTs || now));
+        const totalMs = completedMins * 60000 + activeMs;
+        modeLbl.textContent = 'En cours — ' + (c.currentPeriodLabel || 'Travail');
+        display.textContent = formatHMS(totalMs);
+        meta.textContent = 'Période démarrée à ' + fmtTimeFromDate(new Date(c.currentPeriodStartTs || now));
+        rightInfo.innerHTML = 'Période active<br><strong>' + formatHMS(activeMs).slice(0, 5) + '</strong>';
+        actions.className = 'chrono-actions';
+        actions.innerHTML = `
+          <button type="button" class="btn btn-warning" onclick="chronoStopForLunch()">🍽️ Arrêt pause midi</button>
+          <button type="button" class="btn btn-danger" onclick="chronoFinishDay()">■ Terminer journée</button>
+        `;
+        badge.className = 'status-chip live';
+        badge.innerHTML = '<span class="pulse-dot"></span> ' + formatHMS(totalMs).slice(0, 5);
+      } else if (c.status === 'lunch') {
+        card.classList.add('lunch-mode');
+        const lunchMs = Math.max(0, now - (c.lunchStartTs || now));
+        const lunchMins = Math.floor(lunchMs / 60000);
+        const minRule = Number(state.settings.minMandatoryBreak ?? 30);
+        const remaining = Math.max(0, minRule - lunchMins);
+        modeLbl.textContent = '🍽️ Pause de midi en cours';
+        display.textContent = formatHMS(lunchMs);
+        meta.textContent = remaining > 0
+          ? `Encore ${remaining} min pour la pause min. obligatoire (${minRule} min)`
+          : `✓ Pause min. obligatoire (${minRule} min) atteinte`;
+        rightInfo.innerHTML = 'Déjà pointé<br><strong>' + fmtHours(completedMins) + '</strong>';
+        actions.className = 'chrono-actions';
+        actions.innerHTML = `
+          <button type="button" class="btn btn-success" onclick="chronoStartWork()">▶ Reprendre (Période)</button>
+          <button type="button" class="btn btn-danger" onclick="chronoFinishDay()">■ Terminer journée</button>
+        `;
+        badge.className = 'status-chip lunch';
+        badge.innerHTML = '<span class="pulse-dot amber"></span> Pause ' + lunchMins + 'm';
+      }
+    }
+
+    // ==================== MULTI-PERIOD EDITOR & POINTAGE FORM ====================
+    function populateClientSelects() {
+      const opts = state.clients.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)} (${c.tjm} €)</option>`).join('');
+      const fClient = document.getElementById('fClient');
+      const prevF = fClient.value;
+      fClient.innerHTML = opts;
+      if (prevF && state.clients.some(c => c.id === prevF)) fClient.value = prevF;
+
+      const calQ = document.getElementById('calQuickClient');
+      const prevQ = calQ.value;
+      calQ.innerHTML = opts;
+      if (prevQ && state.clients.some(c => c.id === prevQ)) calQ.value = prevQ;
+
+      const calFilter = document.getElementById('calClientFilter');
+      const prevCF = calFilter.value;
+      calFilter.innerHTML = '<option value="ALL">Tous les clients</option>' +
+        state.clients.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
+      if (prevCF && (prevCF === 'ALL' || state.clients.some(c => c.id === prevCF))) calFilter.value = prevCF;
+    }
+
+    function renderPeriodsEditor() {
+      const box = document.getElementById('periodsEditor');
+      if (!draftPeriods.length) {
+        draftPeriods = [{ label: 'Matin', start: state.settings.defaultMorningStart, end: state.settings.defaultMorningEnd }];
+      }
+      box.innerHTML = draftPeriods.map((p, idx) => {
+        const dur = periodDurationMins(p);
+        return `<div class="period-row">
+          <input type="text" class="input" value="${escapeHtml(p.label || '')}" placeholder="Ex: Matin" oninput="updatePeriodField(${idx}, 'label', this.value)" />
+          <input type="time" class="input" value="${escapeHtml(p.start || '')}" oninput="updatePeriodField(${idx}, 'start', this.value)" />
+          <input type="time" class="input" value="${escapeHtml(p.end || '')}" oninput="updatePeriodField(${idx}, 'end', this.value)" />
+          <div style="display:flex;align-items:center;gap:4px;">
+            <span class="period-dur-tag">${dur > 0 ? fmtHours(dur) : '—'}</span>
+            <button type="button" class="btn btn-danger-soft btn-xs" onclick="removePeriodRow(${idx})" title="Supprimer période">✕</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function updatePeriodField(idx, key, val) {
+      if (!draftPeriods[idx]) return;
+      draftPeriods[idx][key] = val;
+      // Update duration label without losing input focus
+      const rows = document.querySelectorAll('#periodsEditor .period-row');
+      if (rows[idx]) {
+        const tag = rows[idx].querySelector('.period-dur-tag');
+        const dur = periodDurationMins(draftPeriods[idx]);
+        if (tag) tag.textContent = dur > 0 ? fmtHours(dur) : '—';
+      }
+      updateLiveCalc();
+    }
+
+    function addPeriodRow() {
+      const label = nextPeriodLabel(draftPeriods.length);
+      let start = state.settings.defaultAfternoonStart || '13:30';
+      let end = state.settings.defaultAfternoonEnd || '18:00';
+      if (draftPeriods.length === 0) {
+        start = state.settings.defaultMorningStart || '09:00';
+        end = state.settings.defaultMorningEnd || '12:30';
+      } else if (draftPeriods.length >= 2) {
+        start = '18:30';
+        end = '20:00';
+      }
+      draftPeriods.push({ label, start, end });
+      renderPeriodsEditor();
+      updateLiveCalc();
+    }
+
+    function removePeriodRow(idx) {
+      draftPeriods.splice(idx, 1);
+      if (!draftPeriods.length) draftPeriods.push({ label: 'Journée', start: '', end: '' });
+      renderPeriodsEditor();
+      updateLiveCalc();
+    }
+
+    function applyStandardSplitPeriods() {
+      draftPeriods = [
+        { label: 'Matin', start: state.settings.defaultMorningStart || '09:00', end: state.settings.defaultMorningEnd || '12:30' },
+        { label: 'Après-midi', start: state.settings.defaultAfternoonStart || '13:30', end: state.settings.defaultAfternoonEnd || '18:00' }
+      ];
+      renderPeriodsEditor();
+      updateLiveCalc();
+    }
+
+    function renderCustomFieldsForm(values = {}) {
+      const wrap = document.getElementById('customFieldsForm');
+      if (!state.customColumns.length) {
+        wrap.innerHTML = '';
+        return;
+      }
+      wrap.innerHTML = state.customColumns.map(col => {
+        const val = values[col.id] != null ? values[col.id] : '';
+        if (col.type === 'boolean') {
+          return `<div class="field">
+            <label class="check-row">
+              <input type="checkbox" data-cf="${escapeHtml(col.id)}" ${val ? 'checked' : ''} onchange="updateLiveCalc()" />
+              <span style="font-size:13px;font-weight:600;color:var(--text);">${escapeHtml(col.name)}</span>
+            </label>
+          </div>`;
+        }
+        if (col.type === 'select') {
+          const opts = ['<option value="">— Sélectionner —</option>']
+            .concat((col.options || []).map(o => `<option value="${escapeHtml(o)}" ${val === o ? 'selected' : ''}>${escapeHtml(o)}</option>`));
+          return `<div class="field">
+            <label>${escapeHtml(col.name)}</label>
+            <select data-cf="${escapeHtml(col.id)}" onchange="updateLiveCalc()">${opts.join('')}</select>
+          </div>`;
+        }
+        const inputType = (col.type === 'number' || col.type === 'money') ? 'number' : 'text';
+        const suffix = col.type === 'money' ? ' (€ ajouté au CA)' : '';
+        return `<div class="field">
+          <label>${escapeHtml(col.name)}${suffix}</label>
+          <input type="${inputType}" step="any" class="input" data-cf="${escapeHtml(col.id)}" value="${escapeHtml(val)}" placeholder="${col.type === 'money' ? '0' : ''}" oninput="updateLiveCalc()" />
+        </div>`;
+      }).join('');
+    }
+
+    function readCustomFieldValues() {
+      const out = {};
+      state.customColumns.forEach(col => {
+        const el = document.querySelector('[data-cf="' + col.id + '"]');
+        if (!el) return;
+        if (col.type === 'boolean') out[col.id] = el.checked;
+        else if (col.type === 'number' || col.type === 'money') out[col.id] = el.value === '' ? 0 : Number(el.value);
+        else out[col.id] = el.value.trim();
+      });
+      return out;
+    }
+
+    function setDayFactor(val) {
+      currentDayFactor = val;
+      document.querySelectorAll('#dayFactorGroup .seg-btn').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.val) === val);
+      });
+      if (val === 0) {
+        document.getElementById('fPlace').value = 'Congé / Off';
+      } else if (document.getElementById('fPlace').value === 'Congé / Off') {
+        document.getElementById('fPlace').value = 'Bureau';
+      }
+      updateLiveCalc();
+    }
+
+    function onClientChange() {
+      const client = getClient(document.getElementById('fClient').value);
+      if (client) document.getElementById('fTjm').value = client.tjm;
+      updateLiveCalc();
+    }
+
+    function loadEntryForDate(dateStr) {
+      populateClientSelects();
+      const existing = state.entries.find(e => e.date === dateStr);
+      const badge = document.getElementById('entryStatusBadge');
+      const delBtn = document.getElementById('btnDeleteEntry');
+
+      if (existing) {
+        badge.textContent = 'Enregistré';
+        badge.className = 'badge badge-green';
+        delBtn.style.display = 'inline-flex';
+        document.getElementById('fClient').value = existing.clientId || (state.clients[0] ? state.clients[0].id : '');
+        setDayFactor(Number(existing.dayFactor));
+        draftPeriods = existing.periods && existing.periods.length
+          ? existing.periods.map(p => Object.assign({}, p))
+          : [{ label: 'Journée', start: '', end: '' }];
+        document.getElementById('fApplyMinBreak').checked = existing.applyMinBreak !== false;
+        document.getElementById('fTjm').value = existing.tjm != null ? existing.tjm : state.settings.defaultTjm;
+        document.getElementById('fPlace').value = existing.place || 'Bureau';
+        document.getElementById('fNote').value = existing.note || '';
+        renderCustomFieldsForm(existing.custom || {});
+      } else {
+        badge.textContent = 'Nouvelle saisie';
+        badge.className = 'badge';
+        delBtn.style.display = 'none';
+        const defClient = state.clients[0];
+        if (defClient) document.getElementById('fClient').value = defClient.id;
+        setDayFactor(1);
+        draftPeriods = [
+          { label: 'Matin', start: state.settings.defaultMorningStart || '09:00', end: state.settings.defaultMorningEnd || '12:30' },
+          { label: 'Après-midi', start: state.settings.defaultAfternoonStart || '13:30', end: state.settings.defaultAfternoonEnd || '18:00' }
+        ];
+        document.getElementById('fApplyMinBreak').checked = true;
+        document.getElementById('fTjm').value = defClient ? defClient.tjm : state.settings.defaultTjm;
+        document.getElementById('fPlace').value = 'Bureau';
+        document.getElementById('fNote').value = '';
+        renderCustomFieldsForm({});
+      }
+      renderPeriodsEditor();
+      updateLiveCalc();
+    }
+
+    function updateLiveCalc() {
+      const minRule = Number(state.settings.minMandatoryBreak ?? 30);
+      document.getElementById('minBreakCheckLabel').textContent =
+        `Appliquer la pause min. obligatoire (${minRule} min) si aucune pause suffisante`;
+      document.getElementById('recapMinRuleText').textContent = minRule;
+
+      const draft = {
+        dayFactor: currentDayFactor,
+        periods: draftPeriods,
+        applyMinBreak: document.getElementById('fApplyMinBreak').checked,
+        tjm: Number(document.getElementById('fTjm').value) || 0,
+        custom: readCustomFieldValues()
+      };
+      const m = computeEntryMetrics(draft);
+
+      document.getElementById('calcHours').textContent = fmtHours(m.mins);
+      document.getElementById('calcRawSub').textContent = 'Brut : ' + fmtHours(m.rawWorkedMins);
+      const breakSub = document.getElementById('calcBreakSub');
+      if (m.mandatoryDeductionMins > 0) {
+        breakSub.textContent = `-${m.mandatoryDeductionMins}m oblig.`;
+        breakSub.className = 'sub warn';
+      } else {
+        breakSub.textContent = 'Pause : ' + fmtMinsLabel(m.realBreakMins);
+        breakSub.className = 'sub';
+      }
+      document.getElementById('calcGross').textContent = fmtEuro(m.gross);
+      document.getElementById('calcNet').textContent = fmtEuro(m.net);
+      document.getElementById('calcTaxInfo').textContent = '-' + state.settings.taxRate + ' %';
+      document.getElementById('calcHourly').textContent = m.hourly > 0 ? Math.round(m.hourly) + ' €/h' : '—';
+
+      const fb = document.getElementById('breakRuleFeedback');
+      if (m.rawWorkedMins === 0 || currentDayFactor === 0) {
+        fb.className = 'break-rule-box off';
+        fb.innerHTML = 'Aucune période travaillée saisie.';
+      } else if (m.mandatoryDeductionMins > 0) {
+        fb.className = 'break-rule-box';
+        fb.innerHTML = `<strong>Pause min. obligatoire appliquée (-${m.mandatoryDeductionMins} min) :</strong> Pause réelle ${fmtMinsLabel(m.realBreakMins)} &lt; ${minRule} min. Brut ${fmtHours(m.rawWorkedMins)} → <strong>Net ${fmtHours(m.mins)}</strong>.`;
+      } else if (!draft.applyMinBreak) {
+        fb.className = 'break-rule-box off';
+        fb.innerHTML = `Règle des ${minRule} min désactivée sur cette journée. Pause réelle : ${fmtMinsLabel(m.realBreakMins)} · Présence : <strong>${fmtHours(m.mins)}</strong>.`;
+      } else {
+        fb.className = 'break-rule-box ok';
+        fb.innerHTML = `<strong>✓ Pause conforme (${fmtMinsLabel(m.realBreakMins)} ≥ ${minRule} min) :</strong> Aucun décompte supplémentaire · Présence nette <strong>${fmtHours(m.mins)}</strong>.`;
+      }
+    }
+
+    function saveCurrentEntry(silent = false) {
+      const date = document.getElementById('fDate').value;
+      if (!date) return showToast('Choisissez une date');
+      const cleanPeriods = draftPeriods
+        .filter(p => p.start || p.end)
+        .map((p, i) => ({ label: (p.label || '').trim() || nextPeriodLabel(i), start: p.start || '', end: p.end || '' }));
+
+      const entry = {
+        date,
+        clientId: document.getElementById('fClient').value,
+        dayFactor: currentDayFactor,
+        periods: currentDayFactor === 0 ? [] : cleanPeriods,
+        applyMinBreak: document.getElementById('fApplyMinBreak').checked,
+        tjm: Number(document.getElementById('fTjm').value) || 0,
+        place: document.getElementById('fPlace').value,
+        note: document.getElementById('fNote').value.trim(),
+        custom: readCustomFieldValues()
+      };
+      const idx = state.entries.findIndex(e => e.date === date);
+      if (idx >= 0) state.entries[idx] = entry;
+      else state.entries.push(entry);
+      state.entries.sort((a, b) => b.date.localeCompare(a.date));
+      persist();
+      loadEntryForDate(date);
+      renderPointageRecapTable();
+      if (!silent) showToast('Journée du ' + date.split('-').reverse().join('/') + ' enregistrée');
+    }
+
+    function deleteCurrentEntry() {
+      const date = document.getElementById('fDate').value;
+      if (!confirm('Supprimer la saisie du ' + date.split('-').reverse().join('/') + ' ?')) return;
+      state.entries = state.entries.filter(e => e.date !== date);
+      persist();
+      loadEntryForDate(date);
+      renderPointageRecapTable();
+      showToast('Entrée supprimée');
+    }
+
+    function openEntryToEdit(dateStr) {
+      switchTab('pointage');
+      document.getElementById('fDate').value = dateStr;
+      loadEntryForDate(dateStr);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== TABLEAU RÉCAPITULATIF DES POINTAGES ====================
+    function shiftRecapMonth(delta) {
+      recapDate = new Date(recapDate.getFullYear(), recapDate.getMonth() + delta, 1);
+      renderPointageRecapTable();
+    }
+
+    function renderPointageRecapTable() {
+      const y = recapDate.getFullYear();
+      const m = recapDate.getMonth() + 1;
+      const pref = y + '-' + String(m).padStart(2, '0');
+      document.getElementById('recapMonthLabel').textContent =
+        recapDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+
+      const rows = state.entries.filter(e => e.date.startsWith(pref)).sort((a, b) => a.date.localeCompare(b.date));
+      const thead = `<thead><tr>
+        <th>Date</th>
+        <th>Client</th>
+        <th>Périodes pointées</th>
+        <th style="text-align:right;">Brut</th>
+        <th style="text-align:right;">Pause réelle</th>
+        <th style="text-align:right;">Décompte ${state.settings.minMandatoryBreak}m</th>
+        <th class="fx" style="text-align:right;">Présence nette</th>
+        <th style="text-align:right;">Jours</th>
+        <th class="fx" style="text-align:right;">CA Brut</th>
+      </tr></thead>`;
+
+      if (!rows.length) {
+        document.getElementById('pointageRecapTable').innerHTML = thead +
+          `<tbody><tr><td colspan="9" style="text-align:center;padding:20px;color:var(--text-muted);">Aucun pointage enregistré sur ce mois.</td></tr></tbody>`;
+        return;
+      }
+
+      let sumRaw = 0, sumRealBrk = 0, sumDeduct = 0, sumNet = 0, sumDays = 0, sumGross = 0;
+      const bodyHtml = rows.map(e => {
+        const c = getClient(e.clientId);
+        const met = computeEntryMetrics(e);
+        sumRaw += met.rawWorkedMins;
+        sumRealBrk += met.realBreakMins;
+        sumDeduct += met.mandatoryDeductionMins;
+        sumNet += met.mins;
+        sumDays += Number(e.dayFactor) || 0;
+        sumGross += met.gross;
+
+        const dt = new Date(e.date + 'T12:00:00');
+        const dayShort = dt.toLocaleDateString('fr-FR', { weekday: 'short', day: '2-digit', month: '2-digit' });
+        const deductCell = met.mandatoryDeductionMins > 0
+          ? `<span class="badge badge-amber">-${met.mandatoryDeductionMins}m</span>`
+          : '<span class="muted">—</span>';
+
+        return `<tr style="cursor:pointer;" onclick="openEntryToEdit('${e.date}')">
+          <td><strong>${escapeHtml(dayShort)}</strong></td>
+          <td><span class="dot" style="display:inline-block;background:${escapeHtml(c.color)};margin-right:6px;"></span>${escapeHtml(c.name)}</td>
+          <td>${escapeHtml(formatPeriodsLabeled(e.periods))}</td>
+          <td class="num">${fmtHours(met.rawWorkedMins)}</td>
+          <td class="num">${fmtMinsLabel(met.realBreakMins)}</td>
+          <td class="num">${deductCell}</td>
+          <td class="num" style="color:var(--primary);">${fmtHours(met.mins)}</td>
+          <td class="num">${e.dayFactor} j</td>
+          <td class="num">${fmtEuro(met.gross)}</td>
+        </tr>`;
+      }).join('');
+
+      const tfoot = `<tfoot><tr>
+        <td colspan="3">TOTAL (${rows.length} jours pointés)</td>
+        <td class="num">${fmtHours(sumRaw)}</td>
+        <td class="num">${fmtMinsLabel(sumRealBrk)}</td>
+        <td class="num">${sumDeduct > 0 ? '-' + fmtMinsLabel(sumDeduct) : '0 min'}</td>
+        <td class="num" style="color:var(--primary);">${fmtHours(sumNet)}</td>
+        <td class="num">${fmtNum(sumDays, 1)} j</td>
+        <td class="num">${fmtEuro(sumGross)}</td>
+      </tr></tfoot>`;
+
+      document.getElementById('pointageRecapTable').innerHTML = thead + '<tbody>' + bodyHtml + '</tbody>' + tfoot;
+    }
+
+    // ==================== VUE CALENDRIER DES JOURS TRAVAILLÉS ====================
+    function shiftCalMonth(delta) {
+      calDate = new Date(calDate.getFullYear(), calDate.getMonth() + delta, 1);
+      renderCalendarView();
+    }
+
+    function getCalendarFilteredEntries() {
+      const y = calDate.getFullYear();
+      const m = calDate.getMonth() + 1;
+      const pref = y + '-' + String(m).padStart(2, '0');
+      const clientFilter = document.getElementById('calClientFilter').value || 'ALL';
+      return state.entries.filter(e => {
+        if (!e.date.startsWith(pref)) return false;
+        if (clientFilter !== 'ALL' && e.clientId !== clientFilter) return false;
+        return true;
+      }).sort((a, b) => a.date.localeCompare(b.date));
+    }
+
+    function renderCalendarView() {
+      populateClientSelects();
+      const y = calDate.getFullYear();
+      const m = calDate.getMonth();
+      const label = calDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+      document.getElementById('calPeriodLabel').textContent = label;
+      document.getElementById('headerSubtitle').textContent = 'Calendrier · ' + label;
+
+      const clientFilter = document.getElementById('calClientFilter').value || 'ALL';
+      const entries = getCalendarFilteredEntries();
+      const byDate = {};
+      entries.forEach(e => byDate[e.date] = e);
+
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      let businessDays = 0;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dow = new Date(y, m, d).getDay();
+        if (dow !== 0 && dow !== 6) businessDays++;
+      }
+
+      let totalDays = 0, fullCount = 0, halfCount = 0, totalMins = 0, deductCount = 0, totalGross = 0;
+      entries.forEach(e => {
+        const met = computeEntryMetrics(e);
+        totalDays += Number(e.dayFactor) || 0;
+        if (Number(e.dayFactor) >= 1) fullCount++;
+        else if (Number(e.dayFactor) > 0) halfCount++;
+        totalMins += met.mins;
+        if (met.mandatoryDeductionMins > 0) deductCount++;
+        totalGross += met.gross;
+      });
+
+      document.getElementById('calKpiDays').textContent = fmtNum(totalDays, 1) + ' j';
+      document.getElementById('calKpiWorkdays').textContent = `Sur ${businessDays} jours ouvrés`;
+      document.getElementById('calKpiSplit').textContent = `${fullCount} / ${halfCount}`;
+      document.getElementById('calKpiHours').textContent = fmtHours(totalMins);
+      document.getElementById('calKpiDeduct').textContent = `Décomptes ${state.settings.minMandatoryBreak}m : ${deductCount}`;
+      document.getElementById('calKpiGross').textContent = fmtEuro(totalGross);
+      document.getElementById('calKpiClientSub').textContent = clientFilter === 'ALL' ? 'Tous clients' : getClient(clientFilter).name;
+
+      // Build Mon-Sun grid
+      const firstDow = new Date(y, m, 1).getDay(); // 0=Sun, 1=Mon
+      const startOffset = (firstDow + 6) % 7; // Mon=0 ... Sun=6
+      const today = todayStr();
+      let cellsHtml = '';
+      for (let i = 0; i < startOffset; i++) {
+        cellsHtml += '<div class="cal-cell empty"></div>';
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ds = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+        const dow = new Date(y, m, d).getDay();
+        const isWe = (dow === 0 || dow === 6);
+        const e = byDate[ds];
+        let cls = 'cal-cell';
+        if (isWe) cls += ' weekend';
+        if (ds === today) cls += ' today';
+
+        let inner = '';
+        let warnMark = '';
+        if (e) {
+          const c = getClient(e.clientId);
+          const met = computeEntryMetrics(e);
+          if (met.mandatoryDeductionMins > 0) warnMark = '<span style="color:var(--warning);font-weight:900;" title="Pause min. décomptée">!</span>';
+          if (Number(e.dayFactor) >= 1) {
+            cls += ' worked';
+            inner = `<div class="cal-tag" style="background:${escapeHtml(c.color)};">1 j</div><div class="cal-hrs">${fmtHours(met.mins)}</div>`;
+          } else if (Number(e.dayFactor) > 0) {
+            cls += ' half';
+            inner = `<div class="cal-tag" style="background:#0284C7;">0,5 j</div><div class="cal-hrs">${fmtHours(met.mins)}</div>`;
+          } else {
+            cls += ' off';
+            inner = `<div class="cal-tag" style="background:#64748B;">Off</div><div class="cal-hrs">—</div>`;
+          }
+        }
+        cellsHtml += `<div class="${cls}" onclick="openCalDayModal('${ds}')">
+          <div class="cal-day-num"><span>${d}</span>${warnMark}</div>
+          <div>${inner}</div>
+        </div>`;
+      }
+      document.getElementById('calGrid').innerHTML = cellsHtml;
+
+      // Render side list
+      document.getElementById('calListCount').textContent = entries.length + (entries.length > 1 ? ' jours' : ' jour');
+      const listBox = document.getElementById('calMonthList');
+      if (!entries.length) {
+        listBox.innerHTML = '<div class="muted">Aucun jour travaillé enregistré sur ce mois. Touchez une date du calendrier pour la valider.</div>';
+      } else {
+        listBox.innerHTML = entries.map(e => {
+          const c = getClient(e.clientId);
+          const met = computeEntryMetrics(e);
+          const dt = new Date(e.date + 'T12:00:00');
+          const dLbl = dt.toLocaleDateString('fr-FR', { weekday: 'short', day: '2-digit', month: '2-digit' });
+          return `<div class="row-item clickable" onclick="openCalDayModal('${e.date}')">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+              <span class="dot" style="background:${escapeHtml(c.color)};"></span>
+              <div style="min-width:0;">
+                <div style="font-weight:700;font-size:12px;">${escapeHtml(dLbl)} · ${escapeHtml(c.name)}</div>
+                <div class="muted">${escapeHtml(formatPeriodsShort(e.periods))} · ${fmtHours(met.mins)}${met.mandatoryDeductionMins > 0 ? ' (-' + met.mandatoryDeductionMins + 'm)' : ''}</div>
+              </div>
+            </div>
+            <span class="badge ${e.dayFactor === 0 ? 'badge-gray' : ''}">${e.dayFactor} j</span>
+          </div>`;
+        }).join('');
+      }
+    }
+
+    function openCalDayModal(dateStr) {
+      selectedCalDateStr = dateStr;
+      populateClientSelects();
+      const dt = new Date(dateStr + 'T12:00:00');
+      document.getElementById('calModalTitle').textContent =
+        dt.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+      const existing = state.entries.find(e => e.date === dateStr);
+      const sumEl = document.getElementById('calModalSummary');
+      const delBtn = document.getElementById('calModalDelBtn');
+      const filterClient = document.getElementById('calClientFilter').value;
+
+      if (existing) {
+        const c = getClient(existing.clientId);
+        const m = computeEntryMetrics(existing);
+        document.getElementById('calQuickClient').value = existing.clientId || state.clients[0].id;
+        sumEl.innerHTML = `<strong>Statut actuel :</strong> ${existing.dayFactor} j · ${escapeHtml(c.name)}<br>
+          <span class="muted">Périodes : ${escapeHtml(formatPeriodsLabeled(existing.periods))} · Présence nette : <strong>${fmtHours(m.mins)}</strong>${m.mandatoryDeductionMins > 0 ? ' (pause min. -' + m.mandatoryDeductionMins + 'm)' : ''}</span>`;
+        delBtn.style.display = 'inline-flex';
+      } else {
+        if (filterClient && filterClient !== 'ALL') {
+          document.getElementById('calQuickClient').value = filterClient;
+        }
+        sumEl.innerHTML = '<span class="muted">Aucune saisie pour cette date. Validez rapidement un statut ou ouvrez le pointage détaillé.</span>';
+        delBtn.style.display = 'none';
+      }
+      document.getElementById('calDayModal').classList.add('open');
+    }
+
+    function closeCalDayModal() {
+      document.getElementById('calDayModal').classList.remove('open');
+    }
+
+    function quickSetCalDay(dayFactor) {
+      if (!selectedCalDateStr) return;
+      const cid = document.getElementById('calQuickClient').value;
+      const client = getClient(cid);
+      const existingIdx = state.entries.findIndex(e => e.date === selectedCalDateStr);
+      let periods = [];
+      if (dayFactor === 1) {
+        periods = [
+          { label: 'Matin', start: state.settings.defaultMorningStart || '09:00', end: state.settings.defaultMorningEnd || '12:30' },
+          { label: 'Après-midi', start: state.settings.defaultAfternoonStart || '13:30', end: state.settings.defaultAfternoonEnd || '18:00' }
+        ];
+      } else if (dayFactor === 0.5) {
+        periods = [
+          { label: 'Matin', start: state.settings.defaultMorningStart || '09:00', end: state.settings.defaultMorningEnd || '12:30' }
+        ];
+      }
+
+      if (existingIdx >= 0) {
+        const ex = state.entries[existingIdx];
+        ex.clientId = cid;
+        ex.dayFactor = dayFactor;
+        ex.tjm = client.tjm;
+        if (dayFactor === 0) { ex.periods = []; ex.place = 'Congé / Off'; }
+        else if (!ex.periods || !ex.periods.length) { ex.periods = periods; ex.place = 'Bureau'; }
+      } else {
+        state.entries.push({
+          date: selectedCalDateStr,
+          clientId: cid,
+          dayFactor,
+          periods,
+          applyMinBreak: dayFactor === 1,
+          tjm: client.tjm,
+          place: dayFactor === 0 ? 'Congé / Off' : 'Bureau',
+          note: '',
+          custom: {}
+        });
+      }
+      state.entries.sort((a, b) => b.date.localeCompare(a.date));
+      persist();
+      closeCalDayModal();
+      renderCalendarView();
+      renderPointageRecapTable();
+      showToast('Jour mis à jour (' + dayFactor + ' j)');
+    }
+
+    function quickDeleteCalDay() {
+      if (!selectedCalDateStr) return;
+      state.entries = state.entries.filter(e => e.date !== selectedCalDateStr);
+      persist();
+      closeCalDayModal();
+      renderCalendarView();
+      renderPointageRecapTable();
+      showToast('Journée effacée');
+    }
+
+    function editCalDayInPointage() {
+      const ds = selectedCalDateStr;
+      closeCalDayModal();
+      if (ds) openEntryToEdit(ds);
+    }
+
+    // ==================== PURE-JS NATIVE EXCEL (.XLSX) GENERATOR ====================
+    // Zero dependencies, 100% offline, standards-compliant OOXML ZIP (Method 0 Stored)
+    const CRC32_TABLE = (() => {
+      const t = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        t[i] = c >>> 0;
+      }
+      return t;
+    })();
+
+    function crc32(bytes) {
+      let crc = 0xFFFFFFFF;
+      for (let i = 0; i < bytes.length; i++) crc = CRC32_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+      return (crc ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    function buildZipStored(files) {
+      const enc = new TextEncoder();
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+
+      files.forEach(file => {
+        const nameBytes = enc.encode(file.name);
+        const dataBytes = enc.encode(file.content);
+        const crc = crc32(dataBytes);
+        const size = dataBytes.length;
+
+        const lh = new Uint8Array(30 + nameBytes.length);
+        const lhv = new DataView(lh.buffer);
+        lhv.setUint32(0, 0x04034B50, true);
+        lhv.setUint16(4, 20, true);
+        lhv.setUint16(6, 0x0800, true); // UTF-8 flag
+        lhv.setUint16(8, 0, true); // Method 0 (Stored)
+        lhv.setUint16(10, 0, true);
+        lhv.setUint16(12, 0x5421, true);
+        lhv.setUint32(14, crc, true);
+        lhv.setUint32(18, size, true);
+        lhv.setUint32(22, size, true);
+        lhv.setUint16(26, nameBytes.length, true);
+        lhv.setUint16(28, 0, true);
+        lh.set(nameBytes, 30);
+
+        localParts.push(lh, dataBytes);
+
+        const cd = new Uint8Array(46 + nameBytes.length);
+        const cdv = new DataView(cd.buffer);
+        cdv.setUint32(0, 0x02014B50, true);
+        cdv.setUint16(4, 20, true);
+        cdv.setUint16(6, 20, true);
+        cdv.setUint16(8, 0x0800, true);
+        cdv.setUint16(10, 0, true);
+        cdv.setUint16(12, 0, true);
+        cdv.setUint16(14, 0x5421, true);
+        cdv.setUint32(16, crc, true);
+        cdv.setUint32(20, size, true);
+        cdv.setUint32(24, size, true);
+        cdv.setUint16(28, nameBytes.length, true);
+        cdv.setUint16(30, 0, true);
+        cdv.setUint16(32, 0, true);
+        cdv.setUint16(34, 0, true);
+        cdv.setUint16(36, 0, true);
+        cdv.setUint32(38, 0, true);
+        cdv.setUint32(42, offset, true);
+        cd.set(nameBytes, 46);
+
+        centralParts.push(cd);
+        offset += lh.length + dataBytes.length;
+      });
+
+      const cdSize = centralParts.reduce((a, b) => a + b.length, 0);
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054B50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, files.length, true);
+      ev.setUint16(10, files.length, true);
+      ev.setUint32(12, cdSize, true);
+      ev.setUint32(16, offset, true);
+      ev.setUint16(20, 0, true);
+
+      const totalLen = offset + cdSize + eocd.length;
+      const out = new Uint8Array(totalLen);
+      let pos = 0;
+      localParts.forEach(p => { out.set(p, pos); pos += p.length; });
+      centralParts.forEach(p => { out.set(p, pos); pos += p.length; });
+      out.set(eocd, pos);
+      return out;
+    }
+
+    function xmlEsc(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+    }
+
+    function colLetter(n) {
+      let s = '';
+      let num = n;
+      while (num > 0) {
+        const rem = (num - 1) % 26;
+        s = String.fromCharCode(65 + rem) + s;
+        num = Math.floor((num - 1) / 26);
+      }
+      return s;
+    }
+
+    function buildWorksheetXml(rows, colWidths) {
+      const colsXml = colWidths.map((w, idx) =>
+        `<col min="${idx + 1}" max="${idx + 1}" width="${w}" customWidth="1"/>`
+      ).join('');
+      const rowsXml = rows.map((row, rIdx) => {
+        const rNum = rIdx + 1;
+        const cells = row.map((cell, cIdx) => {
+          if (cell == null) return '';
+          const ref = colLetter(cIdx + 1) + rNum;
+          const s = cell.s != null ? ` s="${cell.s}"` : '';
+          if (cell.f) {
+            return `<c r="${ref}"${s}><f>${xmlEsc(cell.f)}</f></c>`;
+          }
+          if (typeof cell.v === 'number' && !Number.isNaN(cell.v)) {
+            return `<c r="${ref}"${s}><v>${cell.v}</v></c>`;
+          }
+          return `<c r="${ref}" t="inlineStr"${s}><is><t>${xmlEsc(cell.v)}</t></is></c>`;
+        }).join('');
+        return `<row r="${rNum}">${cells}</row>`;
+      }).join('');
+      return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <cols>${colsXml}</cols>
+  <sheetData>${rowsXml}</sheetData>
+</worksheet>`;
+    }
+
+    function exportClientExcelXLSX() {
+      const y = calDate.getFullYear();
+      const m = calDate.getMonth();
+      const monthStr = calDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+      const clientFilter = document.getElementById('calClientFilter').value || 'ALL';
+      const clientName = clientFilter === 'ALL' ? 'Tous les clients' : getClient(clientFilter).name;
+      const includeFinance = document.getElementById('calIncludeFinance').checked;
+      const entries = getCalendarFilteredEntries();
+      const byDate = {};
+      entries.forEach(e => byDate[e.date] = e);
+
+      // Style indices:
+      // 0: normal, 1: big title, 2: table header (navy), 3: bordered text, 4: weekend/shaded text,
+      // 5: total bold blue fill, 6: num 0.00 bordered, 7: num 0.00 shaded, 8: num total bold blue,
+      // 9: euro bordered, 10: euro total bold blue, 11: bold label, 12: worked highlight text
+      const s1Rows = [];
+      s1Rows.push([{ v: 'RELEVÉ DES JOURS TRAVAILLÉS — VALIDATION CLIENT', s: 1 }]);
+      s1Rows.push([{ v: 'Prestataire :', s: 11 }, { v: state.settings.ownerName, s: 0 }, null, { v: 'Période :', s: 11 }, { v: monthStr.toUpperCase(), s: 0 }]);
+      s1Rows.push([{ v: 'Client :', s: 11 }, { v: clientName, s: 0 }, null, { v: 'Édité le :', s: 11 }, { v: new Date().toLocaleDateString('fr-FR'), s: 0 }]);
+      s1Rows.push([]);
+
+      const headerRow = [
+        { v: 'Date', s: 2 },
+        { v: 'Jour', s: 2 },
+        { v: 'Client', s: 2 },
+        { v: 'Statut', s: 2 },
+        { v: 'Unité (j)', s: 2 },
+        { v: 'Périodes pointées', s: 2 },
+        { v: 'Présence nette (h)', s: 2 },
+        { v: 'Commentaire / Activité', s: 2 }
+      ];
+      if (includeFinance) {
+        headerRow.push({ v: 'TJM (€)', s: 2 }, { v: 'Montant HT (€)', s: 2 });
+      }
+      s1Rows.push(headerRow); // Row 5
+
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const firstDataRow = 6;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ds = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+        const dt = new Date(y, m, d);
+        const dow = dt.getDay();
+        const isWe = (dow === 0 || dow === 6);
+        const dayName = dt.toLocaleDateString('fr-FR', { weekday: 'long' });
+        const e = byDate[ds];
+
+        let stText = isWe ? 4 : 3;
+        let stNum = isWe ? 7 : 6;
+        let status = isWe ? 'Week-end' : 'Non travaillé';
+        let unit = 0;
+        let periodsTxt = '';
+        let netHrs = 0;
+        let comment = '';
+        let rowClient = '';
+        let tjmVal = 0;
+        let grossVal = 0;
+
+        if (e) {
+          const c = getClient(e.clientId);
+          const met = computeEntryMetrics(e);
+          rowClient = c.name;
+          unit = Number(e.dayFactor) || 0;
+          status = unit >= 1 ? 'Travaillé (Plein)' : (unit > 0 ? 'Demi-journée' : 'Congé / Off');
+          periodsTxt = formatPeriodsShort(e.periods);
+          netHrs = Number(met.hours.toFixed(2));
+          comment = e.note || e.place || '';
+          tjmVal = Number(e.tjm) || 0;
+          grossVal = Number(met.gross.toFixed(2));
+          if (unit > 0) stText = 12;
+        }
+
+        const r = [
+          { v: ds.split('-').reverse().join('/'), s: stText },
+          { v: dayName.charAt(0).toUpperCase() + dayName.slice(1), s: stText },
+          { v: rowClient, s: stText },
+          { v: status, s: stText },
+          { v: unit, s: stNum },
+          { v: periodsTxt, s: stText },
+          { v: netHrs, s: stNum },
+          { v: comment, s: stText }
+        ];
+        if (includeFinance) {
+          r.push({ v: tjmVal, s: 9 }, { v: grossVal, s: 9 });
+        }
+        s1Rows.push(r);
+      }
+
+      const lastDataRow = firstDataRow + daysInMonth - 1;
+      const totRow = [
+        { v: 'TOTAL MOIS', s: 5 },
+        { v: '', s: 5 },
+        { v: '', s: 5 },
+        { v: '', s: 5 },
+        { f: `SUM(E${firstDataRow}:E${lastDataRow})`, s: 8 },
+        { v: '', s: 5 },
+        { f: `SUM(G${firstDataRow}:G${lastDataRow})`, s: 8 },
+        { v: '', s: 5 }
+      ];
+      if (includeFinance) {
+        totRow.push({ v: '', s: 5 }, { f: `SUM(J${firstDataRow}:J${lastDataRow})`, s: 10 });
+      }
+      s1Rows.push(totRow);
+
+      s1Rows.push([]);
+      s1Rows.push([{ v: 'VALIDATION CLIENT', s: 11 }, null, null, null, { v: 'PRESTATAIRE', s: 11 }]);
+      s1Rows.push([{ v: 'Nom & Fonction :', s: 0 }, { v: '__________________________', s: 0 }, null, null, { v: 'Nom :', s: 0 }, { v: state.settings.ownerName, s: 0 }]);
+      s1Rows.push([{ v: 'Date & Signature :', s: 0 }, { v: '__________________________', s: 0 }, null, null, { v: 'Signature :', s: 0 }, { v: '__________________________', s: 0 }]);
+
+      const s1Cols = includeFinance ? [13, 13, 20, 18, 12, 24, 18, 30, 12, 16] : [13, 13, 20, 18, 12, 24, 18, 34];
+      const sheet1Xml = buildWorksheetXml(s1Rows, s1Cols);
+
+      // Sheet 2: Recap_Pointages
+      const s2Rows = [];
+      s2Rows.push([{ v: 'TABLEAU RÉCAPITULATIF DES POINTAGES — ' + monthStr.toUpperCase(), s: 1 }]);
+      s2Rows.push([{ v: `Règle appliquée : pause minimum obligatoire de ${state.settings.minMandatoryBreak} minutes si aucune pause suffisante.`, s: 0 }]);
+      s2Rows.push([]);
+      const s2Header = [
+        { v: 'Date', s: 2 },
+        { v: 'Client', s: 2 },
+        { v: 'Périodes détaillées', s: 2 },
+        { v: 'Durée brute (h)', s: 2 },
+        { v: 'Pause réelle (min)', s: 2 },
+        { v: 'Décompte min. (min)', s: 2 },
+        { v: 'Présence nette (h)', s: 2 },
+        { v: 'Jours facturables', s: 2 }
+      ];
+      if (includeFinance) s2Header.push({ v: 'TJM (€)', s: 2 }, { v: 'CA Brut (€)', s: 2 });
+      s2Rows.push(s2Header); // Row 4
+
+      const s2First = 5;
+      entries.forEach(e => {
+        const c = getClient(e.clientId);
+        const met = computeEntryMetrics(e);
+        const r = [
+          { v: e.date.split('-').reverse().join('/'), s: 3 },
+          { v: c.name, s: 3 },
+          { v: formatPeriodsLabeled(e.periods), s: 3 },
+          { v: Number((met.rawWorkedMins / 60).toFixed(2)), s: 6 },
+          { v: met.realBreakMins, s: 6 },
+          { v: met.mandatoryDeductionMins, s: 6 },
+          { v: Number(met.hours.toFixed(2)), s: 6 },
+          { v: Number(e.dayFactor) || 0, s: 6 }
+        ];
+        if (includeFinance) r.push({ v: Number(e.tjm) || 0, s: 9 }, { v: Number(met.gross.toFixed(2)), s: 9 });
+        s2Rows.push(r);
+      });
+
+      if (entries.length) {
+        const s2Last = s2First + entries.length - 1;
+        const s2Tot = [
+          { v: 'TOTAL', s: 5 },
+          { v: entries.length + ' entrées', s: 5 },
+          { v: '', s: 5 },
+          { f: `SUM(D${s2First}:D${s2Last})`, s: 8 },
+          { f: `SUM(E${s2First}:E${s2Last})`, s: 8 },
+          { f: `SUM(F${s2First}:F${s2Last})`, s: 8 },
+          { f: `SUM(G${s2First}:G${s2Last})`, s: 8 },
+          { f: `SUM(H${s2First}:H${s2Last})`, s: 8 }
+        ];
+        if (includeFinance) s2Tot.push({ v: '', s: 5 }, { f: `SUM(J${s2First}:J${s2Last})`, s: 10 });
+        s2Rows.push(s2Tot);
+      }
+
+      const s2Cols = includeFinance ? [13, 20, 34, 15, 17, 18, 17, 16, 12, 15] : [13, 20, 34, 15, 17, 18, 17, 16];
+      const sheet2Xml = buildWorksheetXml(s2Rows, s2Cols);
+
+      const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+</Types>`;
+
+      const rootRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+
+      const workbookXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets>
+    <sheet name="Validation_Client" sheetId="1" r:id="rId1"/>
+    <sheet name="Recap_Pointages" sheetId="2" r:id="rId2"/>
+  </sheets>
+</workbook>`;
+
+      const wbRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>
+  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`;
+
+      const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <numFmts count="2">
+    <numFmt numFmtId="164" formatCode="0.00"/>
+    <numFmt numFmtId="165" formatCode="#,##0.00 &quot;€&quot;"/>
+  </numFmts>
+  <fonts count="4">
+    <font><sz val="10"/><name val="Calibri"/><color rgb="FF0F172A"/></font>
+    <font><b/><sz val="10"/><name val="Calibri"/><color rgb="FFFFFFFF"/></font>
+    <font><b/><sz val="13"/><name val="Calibri"/><color rgb="FF0F172A"/></font>
+    <font><b/><sz val="10"/><name val="Calibri"/><color rgb="FF0F172A"/></font>
+  </fonts>
+  <fills count="6">
+    <fill><patternFill patternType="none"/></fill>
+    <fill><patternFill patternType="gray125"/></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF1E3A8A"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFF1F5F9"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFDBEAFE"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFEFF6FF"/></patternFill></fill>
+  </fills>
+  <borders count="2">
+    <border><left/><right/><top/><bottom/><diagonal/></border>
+    <border>
+      <left style="thin"><color rgb="FFCBD5E1"/></left>
+      <right style="thin"><color rgb="FFCBD5E1"/></right>
+      <top style="thin"><color rgb="FFCBD5E1"/></top>
+      <bottom style="thin"><color rgb="FFCBD5E1"/></bottom>
+      <diagonal/>
+    </border>
+  </borders>
+  <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+  <cellXfs count="13">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+    <xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+    <xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"/>
+    <xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFill="1" applyBorder="1"/>
+    <xf numFmtId="0" fontId="3" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+    <xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/>
+    <xf numFmtId="164" fontId="0" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFill="1" applyBorder="1"/>
+    <xf numFmtId="164" fontId="3" fillId="4" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"/>
+    <xf numFmtId="165" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/>
+    <xf numFmtId="165" fontId="3" fillId="4" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"/>
+    <xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+    <xf numFmtId="0" fontId="0" fillId="5" borderId="1" xfId="0" applyFill="1" applyBorder="1"/>
+  </cellXfs>
+  <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
+</styleSheet>`;
+
+      const zipBytes = buildZipStored([
+        { name: '[Content_Types].xml', content: contentTypes },
+        { name: '_rels/.rels', content: rootRels },
+        { name: 'xl/workbook.xml', content: workbookXml },
+        { name: 'xl/_rels/workbook.xml.rels', content: wbRels },
+        { name: 'xl/styles.xml', content: stylesXml },
+        { name: 'xl/worksheets/sheet1.xml', content: sheet1Xml },
+        { name: 'xl/worksheets/sheet2.xml', content: sheet2Xml }
+      ]);
+
+      const safeClient = clientName.replace(/[^a-zA-Z0-9_-]+/g, '_');
+      const ym = y + '-' + String(m + 1).padStart(2, '0');
+      const blob = new Blob([zipBytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      downloadBlob(blob, `Validation_Client_${ym}_${safeClient}.xlsx`);
+      showToast('Fichier Excel (.xlsx) prêt à envoyer au client !');
+    }
+
+    // ==================== DASHBOARD (MOIS / ANNÉE) ====================
+    function setDashMode(mode) {
+      dashMode = mode;
+      document.getElementById('btnPeriodMonth').classList.toggle('active', mode === 'month');
+      document.getElementById('btnPeriodYear').classList.toggle('active', mode === 'year');
+      renderDashboard();
+    }
+
+    function shiftPeriod(delta) {
+      if (dashMode === 'month') dashDate = new Date(dashDate.getFullYear(), dashDate.getMonth() + delta, 1);
+      else dashDate = new Date(dashDate.getFullYear() + delta, dashDate.getMonth(), 1);
+      renderDashboard();
+    }
+
+    function getFilteredPeriodEntries() {
+      const y = dashDate.getFullYear();
+      const m = dashDate.getMonth() + 1;
+      const prefix = dashMode === 'month' ? (y + '-' + String(m).padStart(2, '0')) : String(y);
+      return state.entries.filter(e => e.date.startsWith(prefix)).sort((a, b) => a.date.localeCompare(b.date));
+    }
+
+    function renderDashboard() {
+      const y = dashDate.getFullYear();
+      const m = dashDate.getMonth();
+      const label = dashMode === 'month'
+        ? dashDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
+        : 'Année ' + y;
+      document.getElementById('dashPeriodLabel').textContent = label;
+      document.getElementById('headerSubtitle').textContent = label;
+
+      const entries = getFilteredPeriodEntries();
+      let totalDays = 0, totalMins = 0, totalGross = 0, totalBonus = 0, totalNet = 0, workedCount = 0;
+
+      entries.forEach(e => {
+        const met = computeEntryMetrics(e);
+        totalDays += Number(e.dayFactor) || 0;
+        totalMins += met.mins;
+        totalGross += met.gross;
+        totalBonus += met.bonus;
+        totalNet += met.net;
+        if (met.mins > 0) workedCount++;
+      });
+
+      const goal = dashMode === 'month' ? state.settings.goalDays : state.settings.goalDays * 11;
+      const pct = goal > 0 ? Math.min(100, Math.round((totalDays / goal) * 100)) : 0;
+      const avgHourly = totalMins > 0 ? totalGross / (totalMins / 60) : 0;
+      const avgHoursDay = workedCount > 0 ? (totalMins / 60) / workedCount : 0;
+
+      document.getElementById('kpiDays').textContent = fmtNum(totalDays, 1) + ' j';
+      document.getElementById('kpiDaysSub').textContent = `Objectif : ${fmtNum(goal, 1)} j (${pct} %)`;
+      document.getElementById('kpiDaysBar').style.width = pct + '%';
+      document.getElementById('kpiGross').textContent = fmtEuro(totalGross);
+      document.getElementById('kpiBonusSub').textContent = 'Dont frais/bonus : ' + fmtEuro(totalBonus);
+      document.getElementById('kpiNet').textContent = fmtEuro(totalNet);
+      document.getElementById('kpiTaxSub').textContent = 'Charges estimées : ' + state.settings.taxRate + ' %';
+      document.getElementById('kpiHours').textContent = fmtHours(totalMins);
+      document.getElementById('kpiHourlySub').textContent = (avgHourly ? Math.round(avgHourly) + ' €/h' : '— €/h') + ' · ' + (avgHoursDay ? fmtNum(avgHoursDay, 1) + ' h/j' : '—');
+
+      renderDashChart(entries, y, m);
+      renderClientBreakdown(entries, totalGross);
+      renderDashHistory(entries);
+    }
+
+    function renderDashChart(entries, y, m) {
+      const chart = document.getElementById('dashChart');
+      const tooltip = document.getElementById('chartTooltip');
+      tooltip.classList.remove('show');
+      const bars = [];
+
+      if (dashMode === 'month') {
+        document.getElementById('chartTitle').textContent = 'Revenus & jours par date';
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        const byDate = {};
+        entries.forEach(e => byDate[e.date] = e);
+        for (let d = 1; d <= daysInMonth; d++) {
+          const ds = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+          const e = byDate[ds];
+          const met = e ? computeEntryMetrics(e) : null;
+          bars.push({
+            lbl: String(d),
+            val: met ? met.gross : 0,
+            cls: !e ? 'empty' : (e.dayFactor === 0 ? 'off' : (e.dayFactor < 1 ? 'half' : '')),
+            tip: e
+              ? `${ds.split('-').reverse().join('/')} · ${getClient(e.clientId).name} · ${e.dayFactor} j · ${fmtHours(met.mins)} · ${fmtEuro(met.gross)}`
+              : `${ds.split('-').reverse().join('/')} · Aucune saisie`
+          });
+        }
+      } else {
+        document.getElementById('chartTitle').textContent = 'CA Brut par mois';
+        const months = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'];
+        for (let i = 0; i < 12; i++) {
+          const pref = y + '-' + String(i + 1).padStart(2, '0');
+          const list = entries.filter(e => e.date.startsWith(pref));
+          let sum = 0, days = 0, mins = 0;
+          list.forEach(e => { const met = computeEntryMetrics(e); sum += met.gross; days += Number(e.dayFactor) || 0; mins += met.mins; });
+          bars.push({
+            lbl: months[i],
+            val: sum,
+            cls: sum === 0 ? 'empty' : '',
+            tip: `${months[i]} ${y} · ${fmtNum(days, 1)} j · ${fmtHours(mins)} · ${fmtEuro(sum)}`
+          });
+        }
+      }
+
+      const maxVal = Math.max(1, ...bars.map(b => b.val));
+      chart.innerHTML = bars.map((b, idx) => {
+        const hPct = b.val > 0 ? Math.max(8, Math.round((b.val / maxVal) * 100)) : 2;
+        return `<div class="bar-col" onclick="showChartTip(${idx})" data-tip="${escapeHtml(b.tip)}">
+          <div class="bar-track"><div class="bar-fill ${b.cls}" style="height:${hPct}%;"></div></div>
+          <div class="bar-lbl">${b.lbl}</div>
+        </div>`;
+      }).join('');
+    }
+
+    function showChartTip(idx) {
+      const cols = document.querySelectorAll('#dashChart .bar-col');
+      const tip = document.getElementById('chartTooltip');
+      if (!cols[idx]) return;
+      tip.textContent = cols[idx].dataset.tip;
+      tip.classList.add('show');
+    }
+
+    function renderClientBreakdown(entries, totalGross) {
+      const box = document.getElementById('clientBreakdown');
+      if (!entries.length) {
+        box.innerHTML = '<div class="muted">Aucune saisie sur cette période.</div>';
+        return;
+      }
+      const map = {};
+      entries.forEach(e => {
+        const cid = e.clientId || '_none';
+        if (!map[cid]) map[cid] = { client: getClient(cid), days: 0, mins: 0, gross: 0 };
+        const met = computeEntryMetrics(e);
+        map[cid].days += Number(e.dayFactor) || 0;
+        map[cid].mins += met.mins;
+        map[cid].gross += met.gross;
+      });
+      const rows = Object.values(map).sort((a, b) => b.gross - a.gross);
+      box.innerHTML = rows.map(r => {
+        const share = totalGross > 0 ? Math.round((r.gross / totalGross) * 100) : 0;
+        return `<div class="row-item">
+          <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+            <span class="dot" style="background:${escapeHtml(r.client.color)};"></span>
+            <div style="min-width:0;">
+              <div style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(r.client.name)}</div>
+              <div class="muted">${fmtNum(r.days, 1)} j · ${fmtHours(r.mins)}</div>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-weight:800;font-size:14px;">${fmtEuro(r.gross)}</div>
+            <div class="muted">${share} %</div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function renderDashHistory(entries) {
+      const box = document.getElementById('dashHistory');
+      document.getElementById('historyCount').textContent = entries.length + (entries.length > 1 ? ' entrées' : ' entrée');
+      if (!entries.length) {
+        box.innerHTML = '<div class="muted">Aucune journée enregistrée sur cette période.</div>';
+        return;
+      }
+      const sorted = [...entries].sort((a, b) => b.date.localeCompare(a.date));
+      box.innerHTML = sorted.map(e => {
+        const c = getClient(e.clientId);
+        const m = computeEntryMetrics(e);
+        const dateFr = e.date.split('-').reverse().join('/');
+        return `<div class="row-item clickable" onclick="openEntryToEdit('${e.date}')">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+            <span class="dot" style="background:${escapeHtml(c.color)};"></span>
+            <div style="min-width:0;">
+              <div style="font-weight:700;font-size:13px;">${dateFr} · ${escapeHtml(c.name)}</div>
+              <div class="muted">${escapeHtml(formatPeriodsShort(e.periods))} (${fmtHours(m.mins)})${m.mandatoryDeductionMins > 0 ? ' · -' + m.mandatoryDeductionMins + 'm oblig.' : ''}${e.note ? ' · ' + escapeHtml(e.note.slice(0, 36)) : ''}</div>
+            </div>
+          </div>
+          <div style="text-align:right;white-space:nowrap;">
+            <div style="font-weight:800;font-size:13px;">${fmtEuro(m.gross)}</div>
+            <span class="badge ${e.dayFactor === 0 ? 'badge-gray' : ''}">${e.dayFactor} j</span>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    // ==================== BASE (SPREADSHEET / CLIENTS / COLUMNS) ====================
+    function renderJournalTable() {
+      const q = (document.getElementById('tableSearch').value || '').toLowerCase().trim();
+      const rows = state.entries.filter(e => {
+        if (!q) return true;
+        const c = getClient(e.clientId);
+        return e.date.includes(q) || c.name.toLowerCase().includes(q) || (e.note || '').toLowerCase().includes(q) || (e.place || '').toLowerCase().includes(q);
+      });
+      document.getElementById('tableRowCount').textContent = rows.length + ' lignes';
+
+      const customHeaders = state.customColumns.map(col => `<th>${escapeHtml(col.name)}</th>`).join('');
+      const thead = `<thead><tr>
+        <th>Date</th>
+        <th>Client</th>
+        <th>Jours</th>
+        <th>Périodes</th>
+        <th>Brut</th>
+        <th>Pause réelle</th>
+        <th class="fx">f(x) Décompte</th>
+        <th class="fx">f(x) Net (h)</th>
+        <th>TJM</th>
+        ${customHeaders}
+        <th class="fx">f(x) CA Brut</th>
+        <th class="fx">f(x) Net €</th>
+        <th class="fx">f(x) €/h</th>
+        <th>Notes</th>
+      </tr></thead>`;
+
+      const tbody = rows.length ? rows.map(e => {
+        const c = getClient(e.clientId);
+        const m = computeEntryMetrics(e);
+        const cfCells = state.customColumns.map(col => {
+          const v = (e.custom || {})[col.id];
+          if (col.type === 'boolean') return `<td>${v ? 'Oui' : 'Non'}</td>`;
+          if (col.type === 'money') return `<td class="num">${v ? fmtEuro(v) : '—'}</td>`;
+          return `<td>${escapeHtml(v || '—')}</td>`;
+        }).join('');
+        return `<tr style="cursor:pointer;" onclick="openEntryToEdit('${e.date}')">
+          <td><strong>${e.date}</strong></td>
+          <td><span class="dot" style="display:inline-block;background:${escapeHtml(c.color)};margin-right:6px;"></span>${escapeHtml(c.name)}</td>
+          <td class="num">${e.dayFactor}</td>
+          <td>${escapeHtml(formatPeriodsShort(e.periods))}</td>
+          <td class="num">${fmtHours(m.rawWorkedMins)}</td>
+          <td class="num">${fmtMinsLabel(m.realBreakMins)}</td>
+          <td class="num" style="color:${m.mandatoryDeductionMins > 0 ? 'var(--warning)' : 'var(--text-muted)'};">${m.mandatoryDeductionMins > 0 ? '-' + m.mandatoryDeductionMins + 'm' : '—'}</td>
+          <td class="num">${fmtHours(m.mins)}</td>
+          <td class="num">${fmtEuro(e.tjm)}</td>
+          ${cfCells}
+          <td class="num" style="color:var(--primary);">${fmtEuro(m.gross)}</td>
+          <td class="num" style="color:var(--success);">${fmtEuro(m.net)}</td>
+          <td class="num">${m.hourly > 0 ? Math.round(m.hourly) + ' €' : '—'}</td>
+          <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(e.note || '')}</td>
+        </tr>`;
+      }).join('') : `<tr><td colspan="${13 + state.customColumns.length}" style="text-align:center;padding:24px;color:var(--text-muted);">Aucune donnée trouvée.</td></tr>`;
+
+      document.getElementById('journalTable').innerHTML = thead + '<tbody>' + tbody + '</tbody>';
+    }
+
+    function renderClientsList() {
+      const box = document.getElementById('clientsList');
+      box.innerHTML = state.clients.map(c => `
+        <div class="row-item">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="dot" style="background:${escapeHtml(c.color)};width:13px;height:13px;"></span>
+            <div>
+              <div style="font-weight:700;font-size:13px;">${escapeHtml(c.name)}</div>
+              <div class="muted">TJM par défaut : ${fmtEuro(c.tjm)}</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-ghost btn-sm" onclick="editClient('${c.id}')">Éditer</button>
+            <button type="button" class="btn btn-danger-soft btn-sm" onclick="deleteClient('${c.id}')">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function saveClient() {
+      const id = document.getElementById('cEditId').value;
+      const name = document.getElementById('cName').value.trim();
+      const tjm = Number(document.getElementById('cTjm').value) || state.settings.defaultTjm;
+      const color = document.getElementById('cColor').value || '#2563EB';
+      if (!name) return showToast('Indiquez un nom de client');
+      if (id) {
+        const c = state.clients.find(x => x.id === id);
+        if (c) { c.name = name; c.tjm = tjm; c.color = color; }
+        showToast('Client mis à jour');
+      } else {
+        state.clients.push({ id: 'c_' + Date.now(), name, tjm, color });
+        showToast('Client ajouté');
+      }
+      persist();
+      resetClientForm();
+      renderClientsList();
+      populateClientSelects();
+    }
+
+    function editClient(id) {
+      const c = state.clients.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById('cEditId').value = c.id;
+      document.getElementById('cName').value = c.name;
+      document.getElementById('cTjm').value = c.tjm;
+      document.getElementById('cColor').value = c.color;
+      document.getElementById('clientFormTitle').textContent = 'Modifier le client';
+      document.getElementById('btnCancelClientEdit').style.display = 'inline-flex';
+    }
+
+    function resetClientForm() {
+      document.getElementById('cEditId').value = '';
+      document.getElementById('cName').value = '';
+      document.getElementById('cTjm').value = state.settings.defaultTjm;
+      document.getElementById('cColor').value = '#2563EB';
+      document.getElementById('clientFormTitle').textContent = 'Ajouter un client / mission';
+      document.getElementById('btnCancelClientEdit').style.display = 'none';
+    }
+
+    function deleteClient(id) {
+      if (state.clients.length <= 1) return showToast('Conservez au moins un client');
+      if (!confirm('Supprimer ce client ?')) return;
+      state.clients = state.clients.filter(c => c.id !== id);
+      persist();
+      renderClientsList();
+      populateClientSelects();
+      showToast('Client supprimé');
+    }
+
+    function toggleColOptionsField() {
+      const t = document.getElementById('colType').value;
+      document.getElementById('colOptionsWrap').style.display = t === 'select' ? 'block' : 'none';
+    }
+
+    function addCustomColumn() {
+      const name = document.getElementById('colName').value.trim();
+      const type = document.getElementById('colType').value;
+      const optsRaw = document.getElementById('colOptions').value;
+      if (!name) return showToast('Indiquez un nom de colonne');
+      const options = type === 'select' ? optsRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
+      if (type === 'select' && !options.length) return showToast('Ajoutez au moins une option pour la liste');
+
+      state.customColumns.push({ id: 'col_' + Date.now(), name, type, options });
+      persist();
+      document.getElementById('colName').value = '';
+      document.getElementById('colOptions').value = '';
+      renderCustomColsList();
+      renderJournalTable();
+      loadEntryForDate(document.getElementById('fDate').value || todayStr());
+      showToast('Colonne « ' + name + ' » ajoutée');
+    }
+
+    function moveCustomCol(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= state.customColumns.length) return;
+      const arr = state.customColumns;
+      [arr[idx], arr[target]] = [arr[target], arr[idx]];
+      persist();
+      renderCustomColsList();
+      renderJournalTable();
+      loadEntryForDate(document.getElementById('fDate').value || todayStr());
+    }
+
+    function deleteCustomCol(id) {
+      if (!confirm('Supprimer cette colonne personnalisée ?')) return;
+      state.customColumns = state.customColumns.filter(c => c.id !== id);
+      persist();
+      renderCustomColsList();
+      renderJournalTable();
+      loadEntryForDate(document.getElementById('fDate').value || todayStr());
+      showToast('Colonne supprimée');
+    }
+
+    function renderCustomColsList() {
+      const box = document.getElementById('customColsList');
+      const labels = { text: 'Texte', number: 'Nombre', money: 'Frais/Bonus (€)', select: 'Liste', boolean: 'Case à cocher' };
+      if (!state.customColumns.length) {
+        box.innerHTML = '<div class="muted">Aucune colonne personnalisée.</div>';
+        return;
+      }
+      box.innerHTML = state.customColumns.map((col, idx) => `
+        <div class="row-item">
+          <div>
+            <div style="font-weight:700;font-size:13px;">${escapeHtml(col.name)}</div>
+            <div class="muted">${labels[col.type] || col.type}${col.options && col.options.length ? ' · ' + escapeHtml(col.options.join(', ')) : ''}</div>
+          </div>
+          <div style="display:flex;gap:5px;">
+            <button type="button" class="btn btn-ghost btn-sm" onclick="moveCustomCol(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>▲</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="moveCustomCol(${idx}, 1)" ${idx === state.customColumns.length - 1 ? 'disabled' : ''}>▼</button>
+            <button type="button" class="btn btn-danger-soft btn-sm" onclick="deleteCustomCol('${col.id}')">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== CRA PDF & CSV ====================
+    function openCraModal(source = 'dashboard') {
+      craSourceContext = source;
+      const sel = document.getElementById('craClientFilter');
+      sel.innerHTML = '<option value="ALL">Tous les clients</option>' +
+        state.clients.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
+      if (source === 'calendar') {
+        sel.value = document.getElementById('calClientFilter').value || 'ALL';
+      }
+      renderCraContent();
+      document.getElementById('craModal').classList.add('open');
+    }
+
+    function closeCraModal() {
+      document.getElementById('craModal').classList.remove('open');
+    }
+
+    function renderCraContent() {
+      const filterId = document.getElementById('craClientFilter').value;
+      const refDate = craSourceContext === 'calendar' ? calDate : dashDate;
+      const periodLabel = (craSourceContext === 'calendar' || dashMode === 'month')
+        ? refDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
+        : 'Année ' + refDate.getFullYear();
+
+      const y = refDate.getFullYear();
+      const m = refDate.getMonth() + 1;
+      const prefix = (craSourceContext === 'calendar' || dashMode === 'month')
+        ? (y + '-' + String(m).padStart(2, '0'))
+        : String(y);
+
+      let entries = state.entries.filter(e => e.date.startsWith(prefix)).sort((a, b) => a.date.localeCompare(b.date));
+      if (filterId !== 'ALL') entries = entries.filter(e => e.clientId === filterId);
+
+      let totalDays = 0, totalMins = 0, totalGross = 0;
+      entries.forEach(e => {
+        const met = computeEntryMetrics(e);
+        totalDays += Number(e.dayFactor) || 0;
+        totalMins += met.mins;
+        totalGross += met.gross;
+      });
+
+      const clientTitle = filterId === 'ALL' ? 'Tous clients confondus' : getClient(filterId).name;
+      const rowsHtml = entries.length ? entries.map(e => {
+        const met = computeEntryMetrics(e);
+        const c = getClient(e.clientId);
+        return `<tr>
+          <td>${e.date.split('-').reverse().join('/')}</td>
+          <td>${escapeHtml(c.name)}</td>
+          <td class="num">${e.dayFactor} j</td>
+          <td>${escapeHtml(formatPeriodsShort(e.periods))}</td>
+          <td class="num">${fmtHours(met.mins)}</td>
+          <td class="num">${fmtEuro(met.gross)}</td>
+          <td>${escapeHtml(e.note || e.place || '')}</td>
+        </tr>`;
+      }).join('') : '<tr><td colspan="7" style="text-align:center;padding:18px;color:#64748B;">Aucune journée sur cette période.</td></tr>';
+
+      document.getElementById('craSheetContent').innerHTML = `
+        <div class="cra-top">
+          <div>
+            <div style="font-size:20px;font-weight:800;">COMPTE RENDU D'ACTIVITÉ (CRA)</div>
+            <div style="color:#475569;margin-top:3px;">Période : <strong style="text-transform:capitalize;">${escapeHtml(periodLabel)}</strong></div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-weight:700;">${escapeHtml(state.settings.ownerName)}</div>
+            <div style="color:#475569;">Client : ${escapeHtml(clientTitle)}</div>
+            <div style="color:#64748B;font-size:11px;">Édité le ${new Date().toLocaleDateString('fr-FR')}</div>
+          </div>
+        </div>
+        <div class="cra-summary">
+          <div class="cra-box"><div class="muted">Total Jours Facturables</div><div style="font-size:18px;font-weight:800;margin-top:2px;">${fmtNum(totalDays, 1)} j</div></div>
+          <div class="cra-box"><div class="muted">Présence nette</div><div style="font-size:18px;font-weight:800;margin-top:2px;">${fmtHours(totalMins)}</div></div>
+          <div class="cra-box"><div class="muted">Montant HT / Brut</div><div style="font-size:18px;font-weight:800;margin-top:2px;color:#1D4ED8;">${fmtEuro(totalGross)}</div></div>
+        </div>
+        <table class="sheet" style="border:1px solid #CBD5E1;">
+          <thead><tr>
+            <th>Date</th><th>Client</th><th style="text-align:right;">Unités</th><th>Périodes</th><th style="text-align:right;">Présence</th><th style="text-align:right;">Montant</th><th>Commentaire</th>
+          </tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+        <div class="cra-sigs">
+          <div class="sig-box">
+            <div style="font-weight:700;font-size:12px;">Signature Prestataire</div>
+            <div class="muted">${escapeHtml(state.settings.ownerName)}</div>
+          </div>
+          <div class="sig-box">
+            <div style="font-weight:700;font-size:12px;">Validation Client</div>
+            <div class="muted">Nom, date et cachet</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function exportCSV(scope = 'all') {
+      const headers = ['Date', 'Client', 'Jours', 'Periodes', 'Brut_heures', 'Pause_reelle_min', 'Decompte_min_obligatoire', 'Presence_nette_heures', 'TJM', 'Lieu', 'CA_Brut', 'Net_Estime', 'Taux_Horaire']
+        .concat(state.customColumns.map(c => c.name))
+        .concat(['Notes']);
+
+      const esc = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+      const lines = [headers.map(esc).join(';')];
+      const source = scope === 'calendar' ? getCalendarFilteredEntries() : [...state.entries].sort((a, b) => a.date.localeCompare(b.date));
+
+      source.forEach(e => {
+        const c = getClient(e.clientId);
+        const m = computeEntryMetrics(e);
+        const row = [
+          e.date,
+          c.name,
+          String(e.dayFactor).replace('.', ','),
+          formatPeriodsLabeled(e.periods),
+          (m.rawWorkedMins / 60).toFixed(2).replace('.', ','),
+          m.realBreakMins,
+          m.mandatoryDeductionMins,
+          m.hours.toFixed(2).replace('.', ','),
+          e.tjm || 0,
+          e.place || '',
+          m.gross.toFixed(2).replace('.', ','),
+          m.net.toFixed(2).replace('.', ','),
+          m.hourly.toFixed(2).replace('.', ',')
+        ];
+        state.customColumns.forEach(col => {
+          const val = (e.custom || {})[col.id];
+          if (col.type === 'boolean') row.push(val ? 'Oui' : 'Non');
+          else row.push(val != null ? val : '');
+        });
+        row.push(e.note || '');
+        lines.push(row.map(esc).join(';'));
+      });
+
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      downloadBlob(blob, 'tjm_tracker_export_' + todayStr() + '.csv');
+      showToast('Export CSV téléchargé');
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    // ==================== SETTINGS & BACKUP ====================
+    function populateSettingsForm() {
+      document.getElementById('sOwner').value = state.settings.ownerName || '';
+      document.getElementById('sDefaultTjm').value = state.settings.defaultTjm;
+      document.getElementById('sGoalDays').value = state.settings.goalDays;
+      document.getElementById('sTaxRate').value = state.settings.taxRate;
+      document.getElementById('sMinBreak').value = state.settings.minMandatoryBreak ?? 30;
+      document.getElementById('sDefMorningStart').value = state.settings.defaultMorningStart || '09:00';
+      document.getElementById('sDefMorningEnd').value = state.settings.defaultMorningEnd || '12:30';
+      document.getElementById('sDefAfternoonStart').value = state.settings.defaultAfternoonStart || '13:30';
+      document.getElementById('sDefAfternoonEnd').value = state.settings.defaultAfternoonEnd || '18:00';
+    }
+
+    function setTaxPreset(rate) {
+      document.getElementById('sTaxRate').value = rate;
+    }
+
+    function saveSettings() {
+      state.settings.ownerName = document.getElementById('sOwner').value.trim() || 'Consultant Indépendant';
+      state.settings.defaultTjm = Number(document.getElementById('sDefaultTjm').value) || 0;
+      state.settings.goalDays = Number(document.getElementById('sGoalDays').value) || 20;
+      state.settings.taxRate = Number(document.getElementById('sTaxRate').value) || 0;
+      state.settings.minMandatoryBreak = Math.max(0, Number(document.getElementById('sMinBreak').value) || 0);
+      state.settings.defaultMorningStart = document.getElementById('sDefMorningStart').value || '09:00';
+      state.settings.defaultMorningEnd = document.getElementById('sDefMorningEnd').value || '12:30';
+      state.settings.defaultAfternoonStart = document.getElementById('sDefAfternoonStart').value || '13:30';
+      state.settings.defaultAfternoonEnd = document.getElementById('sDefAfternoonEnd').value || '18:00';
+      persist();
+      updateLiveCalc();
+      renderPointageRecapTable();
+      renderCalendarView();
+      showToast('Réglages enregistrés');
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      downloadBlob(blob, 'tjm_tracker_backup_' + todayStr() + '.json');
+      showToast('Sauvegarde JSON téléchargée');
+    }
+
+    function importBackupJSON(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!parsed || !Array.isArray(parsed.entries)) throw new Error('Format invalide');
+          parsed.entries = parsed.entries.map(normalizeEntry);
+          state = {
+            settings: Object.assign({}, DEFAULT_STATE.settings, parsed.settings || {}),
+            clients: Array.isArray(parsed.clients) && parsed.clients.length ? parsed.clients : JSON.parse(JSON.stringify(DEFAULT_STATE.clients)),
+            customColumns: Array.isArray(parsed.customColumns) ? parsed.customColumns : [],
+            entries: parsed.entries,
+            chrono: Object.assign({}, DEFAULT_STATE.chrono)
+          };
+          persist();
+          initUI();
+          showToast('Sauvegarde restaurée (' + state.entries.length + ' entrées)');
+        } catch (err) {
+          showToast('Fichier JSON invalide');
+        }
+      };
+      reader.readAsText(file);
+      ev.target.value = '';
+    }
+
+    function loadDemoData() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = now.getMonth();
+      const demo = [];
+      const notes = [
+        'Atelier cadrage client',
+        'Développement module principal',
+        'Journée continue sans pause (décompte 30m)',
+        'Livraison sprint & démo',
+        'Revue architecture & support'
+      ];
+      let added = 0;
+      for (let d = 1; d <= Math.min(Math.max(now.getDate(), 12), 25); d++) {
+        const dt = new Date(y, m, d);
+        const dow = dt.getDay();
+        if (dow === 0 || dow === 6) continue;
+        const ds = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+        const isSecond = added % 4 === 3;
+        const client = isSecond ? state.clients[Math.min(1, state.clients.length - 1)] : state.clients[0];
+        const isHalf = added % 7 === 6;
+        const isNoBreak = added % 5 === 2 && !isHalf;
+
+        let periods;
+        if (isHalf) {
+          periods = [{ label: 'Matin', start: '09:00', end: '13:00' }];
+        } else if (isNoBreak) {
+          // Single continuous period without break -> triggers mandatory -30m deduction!
+          periods = [{ label: 'Journée continue', start: '08:30', end: '17:00' }];
+        } else {
+          periods = [
+            { label: 'Matin', start: '08:45', end: '12:15' },
+            { label: 'Après-midi', start: '13:15', end: '17:45' }
+          ];
+        }
+
+        demo.push({
+          date: ds,
+          clientId: client.id,
+          dayFactor: isHalf ? 0.5 : 1,
+          periods,
+          applyMinBreak: !isHalf,
+          tjm: client.tjm,
+          place: added % 3 === 0 ? 'Bureau' : 'Télétravail',
+          note: notes[added % notes.length],
+          custom: state.customColumns[0] && state.customColumns[0].type === 'money' ? { [state.customColumns[0].id]: added % 3 === 0 ? 18 : 0 } : {}
+        });
+        added++;
+      }
+      state.entries = demo.sort((a, b) => b.date.localeCompare(a.date));
+      persist();
+      initUI();
+      showToast('Données démo chargées (' + demo.length + ' jours)');
+    }
+
+    function clearAllEntries() {
+      if (!confirm('Effacer toutes les saisies du journal ? Vos clients et réglages seront conservés.')) return;
+      state.entries = [];
+      persist();
+      initUI();
+      showToast('Journal vidé');
+    }
+
+    // ==================== INIT ====================
+    function initUI() {
+      populateClientSelects();
+      const t = todayStr();
+      document.getElementById('fDate').value = t;
+      loadEntryForDate(t);
+      populateSettingsForm();
+      renderPointageRecapTable();
+      renderCalendarView();
+      renderDashboard();
+      renderJournalTable();
+      renderClientsList();
+      renderCustomColsList();
+      updateChronoUI();
+    }
+
+    initUI();
+    setInterval(updateChronoUI, 1000);
+  </script>
+</body>
+</html>
